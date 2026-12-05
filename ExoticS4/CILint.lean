@@ -85,6 +85,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.EmptyHom
 import ExoticS4.Lib.Gl2.Tangle.Movie.Framing
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM1
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.MM12
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM2
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM4
@@ -354,6 +355,8 @@ import ExoticS4.Lib.Movie.RelativeValueCrossings
 import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Movie.SurfaceOrientation
+import ExoticS4.Lib.Movie.TimeCharts
+import ExoticS4.Lib.Movie.TimeSubdivision
 import ExoticS4.Lib.Movie.TubeExistence
 import ExoticS4.Lib.Movie.TubeGerm
 import ExoticS4.Lib.Movie.ValueCrossings
