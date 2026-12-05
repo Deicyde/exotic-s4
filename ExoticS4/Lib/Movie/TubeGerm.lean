@@ -31,7 +31,9 @@ variable {W M : Type} [TopologicalSpace W] [ChartedSpace E4 W]
 /-- Framed tubular coordinates for a surface embedding. The ordered normal
 coordinate is part of the input; a bare unframed tubular neighbourhood is insufficient. -/
 structure FramedTube (ι : M → W) where
+  /-- The ambient open tubular neighbourhood. -/
   domain : TopologicalSpace.Opens W
+  /-- Smooth coordinates retaining the ordered two-dimensional normal factor. -/
   coordinates : (M × E2) ≃ₘ^∞⟮(𝓘(ℝ, Fin 2 → ℝ)).prod 𝓘(ℝ, E2), 𝓡 4⟯ domain
   zero : ∀ x, (coordinates (x, 0) : W) = ι x
 
@@ -51,7 +53,7 @@ def definingMap (y : W) : E2 :=
   simp only [definingMap, y.property, ↓reduceDIte]
 
 /-- On the tube the full normal coordinate is retained. -/
-@[simp] theorem definingMap_coordinates (p : M × E2) :
+theorem definingMap_coordinates (p : M × E2) :
     T.definingMap (T.coordinates p) = p.2 := by
   simp [definingMap]
 

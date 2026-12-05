@@ -31,6 +31,7 @@ variable {W : Type} [TopologicalSpace W] [ChartedSpace E4 W] [IsManifold (𝓡 4
 /-- A regular continuation with the same defining map. Outside the holes its zero
 set is precisely the supplied carrier (F l.590-598). -/
 structure RegularContinuation (S : SurfaceData W) (hole : Set W) where
+  /-- One open neighbourhood of the entire original carrier. -/
   domain : TopologicalSpace.Opens W
   cover : S.carrier ⊆ domain
   smooth : ∀ x : domain, ContMDiffAt (𝓡 4) 𝓘(ℝ, E2) ∞ S.f (x : W)
