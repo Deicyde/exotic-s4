@@ -49,8 +49,9 @@ bicategory is claimed.
    The existing `Coeff.d_l` and `Coeff.d_r` fields require the differential to
    commute with the actions. General dg arrows contribute source-differential
    terms and Koszul signs, so removing the IsLinear hypothesis from the current
-   factory is not a valid extension. A new graded-string mapping-cochain model
-   is needed to express the remaining derived triangle coherence.
+   factory is not a valid extension. The requested general tower needs a new
+   graded-string mapping-cochain model; the triangle law remains to be proved
+   in the intended homotopy/derived 2-morphism model.
    `TowerCohomology.lean` already supplies completed-tower cohomology. Products
    over strings must be retained; replacing the tower by a direct-sum GComplex
    would change the construction (blueprint-F Section 5.8).
