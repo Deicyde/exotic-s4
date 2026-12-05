@@ -284,6 +284,7 @@ import ExoticS4.Lib.Strict.BarCompose
 import ExoticS4.Lib.Strict.BarComposeMap
 import ExoticS4.Lib.Strict.BarEndpoint
 import ExoticS4.Lib.Strict.BarFirst
+import ExoticS4.Lib.Strict.BarReassociateLinear
 import ExoticS4.Lib.Strict.BarRightAction
 import ExoticS4.Lib.Strict.BarRightUnit
 import ExoticS4.Lib.Strict.BarUnit
