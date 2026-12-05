@@ -11,6 +11,8 @@ import ExoticS4.Lib.Algebra.Trace
 import ExoticS4.Lib.Annular.ArcChains
 import ExoticS4.Lib.Annular.IdentitySector
 import ExoticS4.Lib.Annular.Normalization
+import ExoticS4.Lib.Annular.OrientedCore
+import ExoticS4.Lib.Annular.PlanarStack
 import ExoticS4.Lib.Annular.RelativeChains
 import ExoticS4.Lib.ArcGroup.Basic
 import ExoticS4.Lib.ArcGroup.Cobracket
@@ -149,6 +151,11 @@ import ExoticS4.Lib.Homological.Hochschild.LengthZero
 import ExoticS4.Lib.Homological.Hochschild.Normalization
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
 import ExoticS4.Lib.Homological.Hochschild.Unreduced
+import ExoticS4.Lib.Homological.Hochschild.UnreducedBoundary
+import ExoticS4.Lib.Homological.Hochschild.UnreducedDescent
+import ExoticS4.Lib.Homological.Hochschild.UnreducedDifferential
+import ExoticS4.Lib.Homological.Hochschild.UnreducedInclusion
+import ExoticS4.Lib.Homological.Hochschild.UnreducedUnits
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.Koszul
 import ExoticS4.Lib.Homological.Quotient
