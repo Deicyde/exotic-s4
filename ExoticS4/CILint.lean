@@ -328,6 +328,7 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
+import ExoticS4.Lib.Movie.BoundaryComparison
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Continuation
 import ExoticS4.Lib.Movie.Contracts
