@@ -981,6 +981,49 @@ equivalence is assumed or asserted. Negative pivot identities are in rmaps #267;
 negative cancellation and comparison remain separate. No new sorry, axioms or
 native_decide are used. No discrepancy with F lines 1272–1283 was found.
 
+## Complete tests on the computed bent endpoints (mmB continuation)
+
+`Movie/BentCoefficient.lean` proves that the two constant-pigment entries
+completely determine an actual generated degree-zero `curlStrand` endomorphism.
+The proof uses admissibility and boundary support, and applies over every
+coefficient algebra `k → R`; it assumes neither an integral spanning theorem nor
+faithfulness of that algebra map. Combined with the four explicit contractions
+in `Movie/Bent.lean`, `Bent.homotopic_iff` is a complete two-entry homotopy test
+for maps between any two of those four actual bent-bigon complexes.
+`compare_identity_one` compares a loop to the identity when **both** reduced
+entries are +1; `compare_inContext` extends comparisons through exteriors.
+
+This is not a one-coefficient rank-one theorem. It supplies a concrete alternative
+test on these endpoints while the integral Hom spanning problem remains open.
+It also does not construct the MM7 R1/R1/R2 intermediates, the MM9 one-crossing /
+three-crossing intermediates, or their distinct event placements. The #256
+contractions cannot stand in for the geometric stationary comparison, and closing
+cuts by itself is not proved to reflect homotopy on a one-crossing endpoint.
+Consequently neither MM7 nor MM9 has a completed movie theorem.
+
+`Movie/R3Inputs.lean` fixes the precise primitive R3 handoff: `leftSigned p q r`
+is `121` with signs `(p,q,r)` and `rightSigned p q r` is `212` with signs
+`(r,q,p)`. `Compatible` enumerates the six transitive height orders, excluding
+the two cyclic alternating triples. Uniform signs are definitionally the existing
+k4r3 endpoints. Both all-oriented vertices have the proved same nine-arc web and
+zero quantum shift. `forwardCoefficient` and `backwardCoefficient` transport the
+actual matrix blocks to that object and evaluate the explicitly extended boundary
+colouring. The identity entry is proved +1. `OrientedNormalization` and `Target`
+are **delivery targets with no constructed inhabitant**, with no asserted proof or evaluator. No map
+is extracted from the admitted R3 existence theorem, and these entries are not
+asserted invariant under arbitrary homotopies.
+
+For MM6/MM8/MM10, primitive maps and those direct normalization audits are still
+needed, followed by each move's actual bent/rotated/spectator placements and the
+full-clip coefficient calculation. Merged #258 supplies `positiveReductionEquiv leftWord` to each five-term
+`positiveReducedComplex leftWord`; the two five-term complexes still require an
+explicit comparison. Merged #267 supplies negative Gaussian pivots. Open #273 supplies negative cancellation. Merged #277 supplies termwise
+survivor cylinders; the signed differential comparison and cross-word maps are
+still open.
+No discrepancy was found in F lines 1272–1283 or Bar-Natan Section 8.3 (local
+`mmA-bn.txt` lines 1760–1873). Bar-Natan's argument is up to sign; the direct +1
+checks remain formalization obligations.
+
 ## Using the closed R1 and saddle tools
 
 Import `Movie/BentMorse.lean` and use namespace `MovieTool.BentMorse`.
