@@ -193,6 +193,56 @@ normalized R3 forward and inverse maps between the two words. Gaussian pivot ide
 elimination of the cube and comparison of the resulting complexes are still open. Mixed-sign
 variants and geometric realization remain open.
 
+## Matching lattice comparison (K.1c/K.1d, k1d; partial)
+
+`MatchingLattice.lean` presents a permutation a by the fully cut web with next
+permutation a⁻¹. Boundary-supported matrices are diagonal, with diagonal support
+invariant under b⁻¹a. Multiplication by Θ turns arc functions into matrices,
+preserves composition, and is reversible on supported matrices. Identities,
+dots and transposition/saddle generators agree exactly. `foamEquivDecoded`
+identifies the generated homogeneous foam module with its normalized image,
+and `decoded_teeSub` identifies the actual homogeneous T relation with T times
+the normalized degree-(d-4) lattice.
+
+`MatchingGenerators.lean` proves the constructive inclusion
+`arcDegree_le_decodedFoamSub`, before reduction modulo T. Its undotted generator
+is a composite of merging saddles, with degree |O| - c(b⁻¹a). The induction
+removes a moved point from a permutation; reversing this step is a merging
+saddle, whose composition weight is one. Lists of dots and local three-dotted
+spheres realize all homogeneous arc monomials, including the empty-strand case.
+The concrete map `arcToFoam` is linear, has matrix formula `encode`, and is
+injective. This does not assert injectivity after reduction modulo T.
+
+`CircleFactor.lean` uses the existing Bar-Natan delooping to give explicit
+linear equivalences for Hom into and out of a bare-circle object: each is a
+pair of Hom modules for the underlying web with shifts +1 and -1.
+`comp_through_circle` removes an intermediate bare circle from a composite.
+These constructions survive any additive linear functor, in particular
+`FoamCat₀.reduce`. `comp_through_circle_mem` reduces a lattice-membership
+obligation for such a composite to the two composites through the shifted
+underlying web. These results concern the actual foam lattice, not an assumed
+TQFT model.
+
+**Remaining:** `MatchingModel.MatchingNormalForm`, hence the graded
+FoamCat₀–Arc₀ equivalence and its dg comparison, is unproved. Precisely, for
+noncrossing matching endpoints a,b and every degree d one still needs
+`IsFoam P k (web a.perm) (web b.perm) d M` to imply
+`decode P M ∈ arcDegree P a b d`.
+`matchingNormalForm_iff_surjective` identifies this with surjectivity of the
+already constructed injective map `arcToFoam` on the matching family.
+No general-web lattice normal form is required by this target or assumed here.
+
+The circle step alone does not close an induction on `IsFoam`: its intermediate
+web may first require subdivision/relabeling normalization, and its `reindex`
+constructor changes the boundary by gluing cuts. Integrality under these
+operations has not been proved. Also, `Matching.finrank_homDeg_toArc` is an Arc₀
+rank theorem; there is no corresponding rank theorem for the generated
+`foamSub` lattice available here. The paper uses an external foam/MOY rank
+result at F l.1214-1216, then a perfect pairing at l.1217-1229. Reusing the Arc
+rank formula as a foam rank theorem would assume the missing comparison.
+No discrepancy with F l.1201-1247 was found. These modules contain no sorries,
+new axioms, or normal-form assumptions.
+
 ## The fibre `T = 0`
 
 Per decision S5 (`blueprint/blueprint-F.md` 5.7) only `T = 0` over a field is needed. `FoamCat`
@@ -394,3 +444,34 @@ events, the round-trip clip and its extension through every exterior. Cube size 
 forbidden degree patterns are checked with `decide`; survivor degrees use `rfl`.
 These maps and comparisons have no `sorryAx` dependencies. The parallel case,
 full bigon-side homotopy, ETW comparison and MM certificates remain open.
+
+## MM11–MM15 (mmC)
+
+`Movie/MM11.lean` presents the birth–saddle and saddle–death cancellation clips of
+Bar-Natan Section 8.3, Figure 13. The short clips are stationary subdivision cylinders:
+a formal diagram retains its extra uncut arc, so calling the short clip an identity
+between different presentations would give the wrong endpoints. The upward long clip
+includes an explicit stationary identification of the successor table after two surgeries.
+All event matrices are defined from the existing foams; none is supplied as an arbitrary map.
+The comparison is by exact matrix equality, which is stronger than homotopy. The two
+constant-pigment coefficients are +1 before specialization, and homotopies extend through
+all `DiagramContext`s. Both directions also supply explicit `LocalHomReduction`s, and all four reduced maps
+are exactly +identity. No `SimpleLocalHom` instance or full geometric blue-oriented MM11
+template is constructed here; K.4.MM11 remains partial under the ledger's
+complete local-certificate requirements.
+
+The remaining assigned Figure 13 comparisons have these actual clip shapes:
+
+| Row | Clips and remaining work |
+| --- | --- |
+| K.4.MM12 | Birth followed by curl insertion at the two positions on the newborn circle (and the upward curl-removal/death clips). The four raw R1 maps exist, but the placements, common endpoints, frame shifts and oriented ETW sign comparison have not been instantiated. No MM12 theorem is asserted. |
+| K.4.MM13 | Curl insertion on either of the two arcs followed by the corresponding saddle, with their upward versions. Requires explicit bent/placed R1 events and the corresponding normalized coefficient checks; no MM13 clips/certificate have been constructed. |
+| K.4.MM14 | Birth on either side of the strand followed by the corresponding R2 insertion, and the upward versions. Antiparallel R2 maps exist; parallel R2 is owned by rmaps in #207. Both orientations and placement comparisons are required. |
+| K.4.MM15 | R2 insertion followed by a saddle versus a saddle followed by R2 insertion, with bent placements and upward versions. Bar-Natan identifies their evaluated maps with the R3 cone comparison maps in Figure 7. Requires the placed R2 maps and this cone comparison; merely importing an R3 equivalence does not instantiate these clips. Merged #184 changes basis within cubes and does not supply that comparison. |
+
+Bar-Natan's MM12/MM13 calculation establishes equality **up to sign**, and does not
+supply the +1 check requested by F. In `~/spc4-work/mmC-bn.txt`, lines 1897–1922
+(p.1480) explicitly use `F_L + F_R = 0`. This is a limitation of importing that proof
+unchanged, not a contradiction of F lines 1272–1283, which invoke the signed ETW functor.
+The frozen oriented-template and framing conventions of `blueprint-movies.md` still apply.
+No full Carter–Saito invariance follows from the current MM11 calculation.
