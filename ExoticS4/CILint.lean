@@ -77,6 +77,7 @@ import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 import ExoticS4.Lib.Gl2.Tangle.Movie.Coefficient
 import ExoticS4.Lib.Gl2.Tangle.Movie.MM11
+import ExoticS4.Lib.Gl2.Tangle.Movie.NormalizationAudit
 import ExoticS4.Lib.Gl2.Tangle.Movie.Placement
 import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
 import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
@@ -91,6 +92,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTerm
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTermSwap
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.One
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeDelooping
@@ -294,6 +296,7 @@ import ExoticS4.Lib.Lasagna.Skein
 import ExoticS4.Lib.Lasagna.Sphere
 import ExoticS4.Lib.Lasagna.Surface
 import ExoticS4.Lib.Lasagna.Torus
+import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Continuation
@@ -312,6 +315,7 @@ import ExoticS4.Lib.Movie.Height
 import ExoticS4.Lib.Movie.LinkCharts
 import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.LinkTwist
+import ExoticS4.Lib.Movie.MorseRealization
 import ExoticS4.Lib.Movie.Motion
 import ExoticS4.Lib.Movie.NormalFraming
 import ExoticS4.Lib.Movie.NormalGauge
