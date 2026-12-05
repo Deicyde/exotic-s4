@@ -70,6 +70,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
 import ExoticS4.Lib.Gl2.Tangle.Relations
 import ExoticS4.Lib.Gl2.Tangle.Shift
 import ExoticS4.Lib.Gl2.Tangle.Small
