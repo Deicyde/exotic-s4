@@ -36,9 +36,10 @@ are added here.
    the field and record it here.
 2. `exists_detectionSetup` asserts one gluing theory over `ℂ` together with a detection setup
    on it: `∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. It must not be quantified
-   over all `G`: the fields of `DerivedGluingTheory` hold for a theory with the zero lasagna
-   algebra (`G.lasagna.S` is the skein quotient of `G.lasagna.algebra`, which may be zero),
-   zero face categories and caps, on which every torus class vanishes, so no detection
+   over all `G`: `G.lasagna.algebra` is a parameter, non-zero by
+   `LasagnaTheory.empty_ne_zero` but not required to be Khovanov homology (it may be
+   `LasagnaAlgebra.scalar`), and the fields of `DerivedGluingTheory` hold with zero face
+   categories and caps, on which every torus class vanishes, so no detection
    setup exists on it (review item 4). It is over `ℂ`, not over every algebraically closed
    field: Proposition 3.4(2) needs transcendental eigenvalue ratios (review item 9). When C3 is
    constructed it should be a definition `theGluingTheory`, and the statement should become
@@ -80,7 +81,7 @@ are added here.
 | C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
 | C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | field `sweeps` of C8 (no existence statement of its own: the interface has a formal instance, and sweeps need the face to be a circle times a page) | F.13-F.25 | XL |
 | C5 | `LasagnaTheory k`: a `LasagnaAlgebra k` with `span_empty`; `S`, `invariance`, `sphere_rank`, `torusPairs` are constructed from `Skein A X o ∅` (done, no sorry) | `Lib/Lasagna/Module.lean`; `Lib/Lasagna/{Surface,Filling,Skein,Map,Compress,Sphere,Torus}.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module, invariance, `S⁴`, torus pairs; open: the algebra is a parameter (C5a) | XL |
-| C5a | `LasagnaAlgebra k` | `Lib/Lasagna/Skein.lean` | none yet (MWW Theorems 1.1, 4.4, 5.2 for Khovanov homology) | functorial link homology in `S³` with sweep-around, lasagna operations | XL |
+| C5a | `LasagnaAlgebra k` of Khovanov homology, then `khovanovLasagnaTheory : LasagnaTheory k` and the requirement `DerivedGluingTheory.lasagna = khovanovLasagnaTheory` | `Lib/Lasagna/Skein.lean`, `Lib/Lasagna/Module.lean` | none. BLOCKED on `Lib/Gl2`: `FunctorialGl2Theory` has only the disk categories on matching objects, with no crossings, link diagrams or cobordism maps, so no link homology can be extracted from it. Needs blueprint-F K.4 (sign-correct functoriality for tangle diagrams and movies), K.7 (sweep-around, MWW Theorem 1.1) and K.12's smooth movie theory (a framed link given as a subset of `S³` has a diagram; a surface in `S³ × I` has a movie). Consistency witness only: `LasagnaAlgebra.scalar` in `Lib/Lasagna/Scalar.lean`, which is not Khovanov homology | MWW Theorems 1.1, 4.4, 5.2: functorial link homology in `S³` with sweep-around, lasagna operations | XL |
 | C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
 | C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL |
 | C8 | `VacuumSewing G K pin` | `Paper/Sewing.lean` | field `sewing` | II.5-II.21 | XL |
@@ -171,13 +172,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 |---|---|---|---|---|---|---|---|---|
 | F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | done | owner `Lib/Gl2/`; `T = 0` only; `disk m` is the arc category `Arc₀.dgCat` on the matching webs, not all disk webs (`Lib/Gl2/Disk.lean`) |
 | F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | done | proved for the model of `Lib/Gl2/Disk.lean` (`Matching.finrank_homDeg_toArc`, `Arc₀.isInternal_homDeg`); `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
-| F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
+| F.3 | marking F l.1272-1306 | `ClosedEvaluation.evalFilling` (field, on fillings, with the three skein relations); `ClosedEvaluation.fromLasagna` (definition, by `Skein.lift`) | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
 | F.6 | reflection, adjunctions, turns F l.1455-1546 | `CoherentDiskAlgebra.turn`, `.turn_ff` | same | D+F (C2) | XL | F.4, F.5 | todo | dg shadow only |
 | F.7 | Def `C(M;p)`, `A(S)` F l.313-376 | `FaceTheory` | same | D (C3) | XL | F.4-F.6 | todo | closed faces only |
 | F.8 | Theorem F:1.1(1)-(3) F l.237-266 | `FaceTheory.generate`, `Excision`, `Excision.glue` | same | F | XL | F.7 | todo | (2) band adjoints not recorded |
-| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.fromLasagna`, `.fromLasagna_torus`, `DerivedGluingTheory.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
+| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.evalFilling`, `.pos`, `.evalFilling_pos` (fields); `.fromLasagna`, `.torusPos`, `.fromLasagna_torus` (derived, `torusPos` is `pos` of `Filling.torusPairs`); `DerivedGluingTheory.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
 | F.10 | Lemma F:1.2 F l.726-860 | (inside C3 and C8) | | | XL | F.8, F.6 | todo | NO SEPARATE STATEMENT; used at X l.1997 for cut conventions |
 | F.11 | Theorem F:1.1(4) second paragraph F l.281-287 | `DerivedGluingTheory.invariance` | same | F | XL | F.9, F.10 | todo | not used by Main |
 | F.12 | lifts, orbit decomposition F l.922-996 | `FaceTheory.Link` (lifted links) | same | D | L | F.8 | todo | orbit decomposition not recorded |
