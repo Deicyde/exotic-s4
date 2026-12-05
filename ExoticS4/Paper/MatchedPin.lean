@@ -5,6 +5,7 @@ and their rigidity (Proposition 3.2), and narrow Heegaard markings (Proposition 
 module
 
 public import ExoticS4.Paper.Construction
+public import ExoticS4.Paper.Characters.DoubleTwistCurve
 
 /-!
 # Matched characters and the pin (paper X, Section 3)
@@ -270,17 +271,6 @@ structure MatchedPin (k : Type) [Field k] [CharZero k] (B : BarGroups) where
     ∀ i w, ∃ a : L, r i w = RatFunc.C a
   /-- Narrow Heegaard markings of the three bars. -/
   marking : ∀ i, NarrowMarking B i (ρ i)
-
-/-- **Node I.17** (X l.1068-1078; external: Macasieb-Petersen-van Luijk, Theorem 1.1): the
-character curve (3.2)-(3.3) of the double twist knot `D(n)` has genus `|n| - 1`, so "a map from
-an open rational curve to this locus is constant". Stated for rational functions
-`(s, t, c²)` satisfying the two relations away from the reducible locus. -/
-theorem doubleTwistCurve_rational_constant [CharZero k] [IsAlgClosed k] (n : ℕ) (hn : 10 ≤ n)
-    (s t c2 : RatFunc k) (hs : s = 2 + t ^ 2 * ((t - 2) * (t + 2 - c2)))
-    (hrel : chebS s (n - 1) = chebS s n * (1 - t * (t - 1) * (t + 2 - c2)))
-    (hirr : (t - 2) * (t + 2 - c2) ≠ 0) (ht : t ≠ 0) :
-    ∃ a b : k, t = RatFunc.C a ∧ c2 = RatFunc.C b := by
-  sorry
 
 /-- **Node I.21**, linear algebra: the Jacobian condition of the pin says that each of the four
 polygon traces has nonzero differential on the tangent space of the matching surface. -/

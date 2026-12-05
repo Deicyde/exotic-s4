@@ -212,7 +212,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.14 | Lemma 3.1 X l.991-1007 | none | | | S-M | | todo | off path; owner `Paper/Characters/` |
 | I.15 | passing to the double twist knot X l.1009-1027 | `MatchedPin.ρ`, `.tr_c`, `.tr_C` | `Paper/MatchedPin.lean` | D+F (C7) | M | I.12 | todo | owner `Paper/Characters/` |
 | I.16 | identities (3.2)-(3.4) X l.1040-1066 | `doubleTwistWord`, `trace_doubleTwistWord`, `doubleTwistWord_mul_sub`, `chebS`, `pow_eq_chebS` | `Lib/Algebra/Trace.lean` | T | S | | done | proved from `Paper/Characters/Trace.lean`, `DoubleTwist.lean` (which also have (3.3), (3.4), the `ℤ`-indexed Chebyshev form and the matrix realisation) |
-| I.17 | genus of the `D(n)` curve X l.1068-1078 | `doubleTwistCurve_rational_constant` | `Paper/MatchedPin.lean` | T | XL (external) | I.16 | todo | external: Macasieb-Petersen-van Luijk; `ℤ`-indexed form for `n = ±2p` in `Paper/Characters/External.lean` |
+| I.17 | genus of the `D(n)` curve X l.1068-1078 | `Characters.DoubleTwist.rational_constant` (external, sorry), `chebS_eq`, `doubleTwistCurve_rational_constant`, `doubleTwistCurve_rational_constant_neg` | `Paper/Characters/DoubleTwistCurve.lean` | T | XL (external) | I.16 | done (both signs, from the external statement); external statement todo | external: Macasieb-Petersen-van Luijk, stated for `n = ±2p`, `p ≥ 5` prime |
 | I.18 | `h` generically nonzero X l.1079-1101 | `MatchedPin.generic`, `.h_def`, `.H'_def` | same | F (C7) | XL | I.17 | todo | hyperbolic geometry input |
 | I.19 | varying the prime X l.1103-1116 | `DetectionSetup.p₁`, `.p₂`, `.prime₁`, `.prime₂`, `.distinct` | `Paper/Detection.lean` | D | M | I.16-I.18 | todo | |
 | I.20 | matching equations (3.6)-(3.7) X l.1117-1152 | `MatchingEquations`, `trace_commutator`, `trace_commutator_sub_two`, `PolygonMatched`, `MatchedPin.eqs`, `.matched`, `.Z_def` | `Lib/Algebra/Trace.lean`, `Paper/MatchedPin.lean` | D+T | S | | done (identities), todo (pin fields) | early target |
@@ -386,5 +386,5 @@ together: `Af` is a domain containing a non-constant element and injects into `H
    `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
    `support_tensorProduct_subset`.
 9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`).
-10. I.17: `doubleTwistCurve_rational_constant` (owner `Paper/Characters/`; decide whether to
-    cite or prove).
+10. I.17: `Characters.DoubleTwist.rational_constant` (owner `Paper/Characters/`; decide whether
+    to cite or prove). `doubleTwistCurve_rational_constant` and its `_neg` variant follow from it.
