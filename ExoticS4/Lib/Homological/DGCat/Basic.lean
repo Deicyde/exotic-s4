@@ -372,6 +372,31 @@ def RightModule.cone {M M' : C.RightModule} (φ : M.Hom M') : C.RightModule wher
     rw [TensorProduct.lift.tmul, TensorProduct.lift.tmul, TensorProduct.lift.tmul,
       M.coneAct_apply, M.coneAct_apply, M.coneAct_apply, M.actR_actR, M'.actR_actR]
 
+/-- The map of cones of left modules `(x, y) ↦ (x, v y)` induced by `v : L' → L''` with
+`v ∘ φ = ψ`. -/
+def LeftModule.coneMap {L L' L'' : C.LeftModule} (φ : L.Hom L') (ψ : L.Hom L'')
+    (v : L'.Hom L'') (h : ∀ c x, (v.app c).f ((φ.app c).f x) = (ψ.app c).f x) :
+    (LeftModule.cone φ).Hom (LeftModule.cone ψ) where
+  app c := GComplex.coneMap (φ.app c) (ψ.app c) (v.app c) (h c)
+  natural a b f p := by
+    obtain ⟨x, y⟩ := p
+    change ((L.actL a b ((C.Hom a b).sgn f) x, (v.app b).f (L'.actL a b f y)) :
+        (L.obj b).V × (L''.obj b).V) =
+      (L.actL a b ((C.Hom a b).sgn f) x, L''.actL a b f ((v.app a).f y))
+    rw [v.app_actL]
+
+/-- The map of cones of right modules `(x, y) ↦ (x, v y)` induced by `v : M' → M''` with
+`v ∘ φ = ψ`. -/
+def RightModule.coneMap {M M' M'' : C.RightModule} (φ : M.Hom M') (ψ : M.Hom M'')
+    (v : M'.Hom M'') (h : ∀ c x, (v.app c).f ((φ.app c).f x) = (ψ.app c).f x) :
+    (RightModule.cone φ).Hom (RightModule.cone ψ) where
+  app c := GComplex.coneMap (φ.app c) (ψ.app c) (v.app c) (h c)
+  natural a b f p := by
+    obtain ⟨x, y⟩ := p
+    change ((M.actR a b x f, (v.app a).f (M'.actR a b y f)) : (M.obj a).V × (M''.obj a).V) =
+      (M.actR a b x f, M''.actR a b ((v.app b).f y) f)
+    rw [v.app_actR]
+
 end DGCat
 
 end ExoticS4

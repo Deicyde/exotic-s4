@@ -16,6 +16,10 @@ error with respect to the full differential that lowers bar length, so induction
 contraction on each object of the left module, or from one on each object of the right module
 that anticommutes with the parity operator. No boundedness of the internal complexes and
 no module-linearity of the chosen contractions are required.
+
+Over a field the cone of an objectwise quasi-isomorphism is objectwise acyclic, so the bar
+construction preserves objectwise quasi-isomorphisms of either module (`barMap_quasiIso`,
+`barMapRight_quasiIso`).
 -/
 
 @[expose] public section
@@ -175,29 +179,14 @@ theorem barTensor_acyclic {K : Type} [Field K] {D : DGCat K}
 
 /-! ### Contracting the right module -/
 
-/-- Objectwise linear maps of a right module, acting on the first factor of a layer:
-`m ⊗ t ↦ f m ⊗ t`. -/
-noncomputable def mapRLayerV (M : C.RightModule) (W : C.Obj → GComplex k)
-    (f : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V) : (layerW M W).V →ₗ[k] (layerW M W).V :=
-  show BarLayerV M W →ₗ[k] BarLayerV M W from
-    DirectSum.lmap (fun c => TensorProduct.map (f c) (LinearMap.id : (W c).V →ₗ[k] (W c).V))
-
-open TensorProduct in
-theorem mapRLayerV_gen (M : C.RightModule) (W : C.Obj → GComplex k)
-    (f : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V) (c : C.Obj) (m : (M.obj c).V) (t : (W c).V) :
-    mapRLayerV M W f (layerGen M W c m t) = layerGen M W c (f c m) t := by
-  classical
-  exact DirectSum.lmap_lof
-    (fun c => TensorProduct.map (f c) (LinearMap.id : (W c).V →ₗ[k] (W c).V)) c (m ⊗ₜ[k] t)
-
 /-- A contraction of the first factor contracts a layer when it anticommutes with the parity
 operator, which the Koszul sign `d (m ⊗ t) = d m ⊗ t + sgn m ⊗ d t` requires. -/
 theorem mapRLayerV_contraction (M : C.RightModule) (W : C.Obj → GComplex k)
     (f : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V)
     (hf : ∀ c x, (M.obj c).d (f c x) + f c ((M.obj c).d x) = x)
     (hodd : ∀ c x, f c ((M.obj c).sgn x) = -(M.obj c).sgn (f c x)) (x : (layerW M W).V) :
-    (layerW M W).d (mapRLayerV M W f x) + mapRLayerV M W f ((layerW M W).d x) = x := by
-  suffices h : (layerW M W).d ∘ₗ mapRLayerV M W f + mapRLayerV M W f ∘ₗ (layerW M W).d =
+    (layerW M W).d (mapRLayerV f W x) + mapRLayerV f W ((layerW M W).d x) = x := by
+  suffices h : (layerW M W).d ∘ₗ mapRLayerV f W + mapRLayerV f W ∘ₗ (layerW M W).d =
       LinearMap.id from LinearMap.congr_fun h x
   refine layerW_ext fun c m t => ?_
   simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.id_apply, mapRLayerV_gen,
@@ -213,7 +202,7 @@ theorem barTensor_acyclic_of_right_contractions (M : C.RightModule) (L : C.LeftM
     (hf : ∀ c x, (M.obj c).d (f c x) + f c ((M.obj c).d x) = x)
     (hodd : ∀ c x, f c ((M.obj c).sgn x) = -(M.obj c).sgn (f c x)) :
     (barTensor M L).Acyclic :=
-  barTensor_acyclic_of_layer_contractions M L (fun s => mapRLayerV M (barT L s) f)
+  barTensor_acyclic_of_layer_contractions M L (fun s => mapRLayerV f (barT L s))
     (fun s => mapRLayerV_contraction M (barT L s) f hf hodd)
 
 /-- Over a field, the actual direct-sum bar tensor with an objectwise acyclic right module
@@ -259,7 +248,7 @@ private theorem acyclicBarMapV_add (o : Bool) (M : C.RightModule) {L L' : C.Left
   refine barTensor_ext fun s x => ?_
   simp only [barMapV_incl, acyclicMapLayer_add, LinearMap.add_apply, map_add]
 
-/-! ### Exactness of the bar cone on total cohomology -/
+/-! ### Quasi-isomorphism invariance -/
 
 variable {L L' : C.LeftModule}
 
@@ -287,62 +276,13 @@ theorem barCone_decomp (M : C.RightModule) (φ : L.Hom L')
     false M (g' := fun _ => LinearMap.id)
     (fun _ p => Prod.ext (add_zero p.1) (zero_add p.2)) u).trans (barMapV_id M u)
 
-/-- Exactness at the first bar tensor, without a homogeneous representative hypothesis
-(X l.253-258). -/
-theorem barCone_exact_total (M : C.RightModule) (φ : L.Hom L')
-    (hcone : (barTensor M (LeftModule.cone φ)).Acyclic)
-    (z : (barTensor M L).V) (hz : (barTensor M L).d z = 0)
-    (w : (barTensor M L').V) (hw : (barTensor M L').d w = (barMap M φ).f z) :
-    ∃ v, (barTensor M L).d v = z := by
-  have hJ : (barTensor M (LeftModule.cone φ)).d (barConeJ M φ z) =
-      barConeI M φ ((barMap M φ).f z) := by
-    simpa only [hz, map_zero, add_zero] using barConeJ_d M φ z
-  have hu : (barTensor M (LeftModule.cone φ)).d
-      (barConeJ M φ z - barConeI M φ w) = 0 := by
-    rw [map_sub, hJ, barConeI_d, hw, sub_self]
-  obtain ⟨u, hu'⟩ := hcone.cycle_bounds _ hu
-  have hP : (barTensor M L).d (barConeP M φ u) + z = 0 := by
-    simpa only [hu', map_sub, barConeP_J, barConeP_I, sub_zero] using barConeP_d M φ u
-  exact ⟨-barConeP M φ u, (map_neg _ _).trans
-    (neg_eq_iff_eq_neg.mpr (eq_neg_of_add_eq_zero_left hP))⟩
-
-theorem barMap_mapH_eq_zero_of_cone (M : C.RightModule) (φ : L.Hom L')
-    (hcone : (barTensor M (LeftModule.cone φ)).Acyclic)
-    (ξ : (barTensor M L).H) (hξ : (barMap M φ).mapH ξ = 0) : ξ = 0 := by
-  obtain ⟨z, hz, rfl⟩ := GComplex.exists_cls ξ
-  rw [GComplex.Hom.mapH_cls, GComplex.cls_eq_zero_iff_exists] at hξ
-  exact (GComplex.cls_eq_zero_iff_exists _ z hz).mpr
-    (hξ.elim fun w hw => barCone_exact_total M φ hcone z hz w hw)
-
-/-- An acyclic tested cone gives surjectivity on total cohomology (X l.253-258). -/
-theorem barMap_surjective_of_cone (M : C.RightModule) (φ : L.Hom L')
-    (hcone : (barTensor M (LeftModule.cone φ)).Acyclic) :
-    Function.Surjective (barMap M φ).mapH := by
-  intro ξ
-  obtain ⟨w, hw, rfl⟩ := GComplex.exists_cls ξ
-  obtain ⟨u, hu⟩ := hcone.cycle_bounds (barConeI M φ w) (by rw [barConeI_d, hw, map_zero])
-  have hp : (barTensor M L).d (barConeP M φ u) = 0 := by
-    simpa only [hu, barConeP_I, add_zero] using barConeP_d M φ u
-  have hJ : (barTensor M (LeftModule.cone φ)).d (barConeJ M φ (barConeP M φ u)) =
-      barConeI M φ ((barMap M φ).f (barConeP M φ u)) := by
-    simpa only [hp, map_zero, add_zero] using barConeJ_d M φ (barConeP M φ u)
-  have he := congrArg (barTensor M (LeftModule.cone φ)).d (barCone_decomp M φ u)
-  rw [map_add, hJ, barConeI_d, ← map_add, hu] at he
-  have hw' : (barMap M φ).f (barConeP M φ u) +
-      (barTensor M L').d (barConeQ M φ u) = w :=
-    Function.LeftInverse.injective (barConeQ_I M φ) he
-  exact ⟨(barTensor M L).cls (barConeP M φ u) hp,
-    ((barMap M φ).mapH_cls _ hp).trans
-      (GComplex.cls_eq_of_sub_eq_d _ hw ((barMap M φ).map_closed hp)
-        (barConeQ M φ u) (eq_sub_of_add_eq' hw')).symm⟩
-
 /-- An acyclic tested module cone makes the induced bar map a quasi-isomorphism
 (X l.253-258). -/
 theorem barMap_quasiIso_of_cone (M : C.RightModule) (φ : L.Hom L')
     (hcone : (barTensor M (LeftModule.cone φ)).Acyclic) : (barMap M φ).QuasiIso :=
-  ⟨LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr
-      (barMap_mapH_eq_zero_of_cone M φ hcone)),
-    barMap_surjective_of_cone M φ hcone⟩
+  (barMap M φ).quasiIso_of_acyclic_cone hcone (barConeI M φ) (barConeJ M φ) (barConeP M φ)
+    (barConeQ M φ) (barConeI_d M φ) (barConeJ_d M φ) (barConeP_d M φ) (barConeP_J M φ)
+    (barConeP_I M φ) (barConeQ_I M φ) (barCone_decomp M φ)
 
 /-- The direct-sum two-sided bar preserves objectwise quasi-isomorphisms of left modules
 over a field, for arbitrary right modules (X l.253-258; F l.214-216). -/
@@ -350,6 +290,21 @@ theorem barMap_quasiIso {K : Type} [Field K] {D : DGCat K}
     (M : D.RightModule) {A B : D.LeftModule} (φ : A.Hom B)
     (hφ : ∀ c, (φ.app c).QuasiIso) : (barMap M φ).QuasiIso :=
   barMap_quasiIso_of_cone M φ (barTensor_acyclic M (LeftModule.cone φ)
+    (fun c => (φ.app c).acyclic_cone (hφ c)))
+
+/-- An acyclic tested cone of right modules makes the induced bar map a quasi-isomorphism. -/
+theorem barMapRight_quasiIso_of_cone {M M' : C.RightModule} (φ : M.Hom M') (L : C.LeftModule)
+    (hcone : (barTensor (RightModule.cone φ) L).Acyclic) : (barMapRight φ L).QuasiIso :=
+  (barMapRight φ L).quasiIso_of_acyclic_cone hcone (barConeRI φ L) (barConeRJ φ L)
+    (barConeRP φ L) (barConeRQ φ L) (barConeRI_d φ L) (barConeRJ_d φ L) (barConeRP_d φ L)
+    (barConeRP_J φ L) (barConeRP_I φ L) (barConeRQ_I φ L) (barConeR_decomp φ L)
+
+/-- The direct-sum two-sided bar preserves objectwise quasi-isomorphisms of right modules
+over a field, for arbitrary left modules. -/
+theorem barMapRight_quasiIso {K : Type} [Field K] {D : DGCat K} {M M' : D.RightModule}
+    (φ : M.Hom M') (L : D.LeftModule) (hφ : ∀ c, (φ.app c).QuasiIso) :
+    (barMapRight φ L).QuasiIso :=
+  barMapRight_quasiIso_of_cone φ L (barTensor_acyclic_right (RightModule.cone φ) L
     (fun c => (φ.app c).acyclic_cone (hφ c)))
 
 end ExoticS4.DGCat

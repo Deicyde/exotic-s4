@@ -178,6 +178,198 @@ theorem barTensor_mapRight_exists {M M' : C.RightModule} (φ : M.Hom M') (L : C.
         Φ.f ((barPair M L c).f (m ⊗ₜ x)) = (barPair M' L c).f ((φ.app c).f m ⊗ₜ x) :=
   ⟨barMapRight φ L, barMapRight_pair φ L⟩
 
+/-! ### Maps induced by families of linear maps
+
+A family of linear maps `g : M → M'` that commutes with the action, `g (m • a) = (g m) • a`,
+induces `m ⊗ t ↦ g m ⊗ t` on the bar construction. No sign is needed when `g` is odd, since
+`g` acts on the first tensor factor; the parity enters only through the commutator with the
+differential (`barMapRL_d`). -/
+
+/-- The map `⨁_c M c ⊗ W c → ⨁_c M' c ⊗ W c`, `m ⊗ t ↦ g m ⊗ t`. -/
+noncomputable def mapRLayerV {M M' : C.RightModule} (g : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (W : C.Obj → GComplex k) : (layerW M W).V →ₗ[k] (layerW M' W).V :=
+  show BarLayerV M W →ₗ[k] BarLayerV M' W from
+    DirectSum.lmap (fun c => TensorProduct.map (g c) (LinearMap.id : (W c).V →ₗ[k] (W c).V))
+
+theorem mapRLayerV_gen {M M' : C.RightModule} (g : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (W : C.Obj → GComplex k) (c : C.Obj) (m : (M.obj c).V) (t : (W c).V) :
+    mapRLayerV g W (layerGen M W c m t) = layerGen M' W c (g c m) t := by
+  classical
+  exact DirectSum.lmap_lof
+    (fun c => TensorProduct.map (g c) (LinearMap.id : (W c).V →ₗ[k] (W c).V)) c (m ⊗ₜ[k] t)
+
+theorem mapRLayerV_comp {M M' M'' : C.RightModule}
+    (g₁ : ∀ c, (M'.obj c).V →ₗ[k] (M''.obj c).V) (g₂ : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (W : C.Obj → GComplex k) (x : (layerW M W).V) :
+    mapRLayerV g₁ W (mapRLayerV g₂ W x) = mapRLayerV (fun c => g₁ c ∘ₗ g₂ c) W x := by
+  suffices h : mapRLayerV g₁ W ∘ₗ mapRLayerV g₂ W = mapRLayerV (fun c => g₁ c ∘ₗ g₂ c) W from
+    LinearMap.congr_fun h x
+  refine layerW_ext fun c m t => ?_
+  simp only [LinearMap.comp_apply, mapRLayerV_gen]
+
+theorem mapRLayerV_add {M M' : C.RightModule} (g₁ g₂ : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (W : C.Obj → GComplex k) :
+    mapRLayerV (fun c => g₁ c + g₂ c) W = mapRLayerV g₁ W + mapRLayerV g₂ W := by
+  refine layerW_ext fun c m t => ?_
+  simp only [mapRLayerV_gen, LinearMap.add_apply, map_add]
+
+/-- The commutator of `m ⊗ t ↦ g m ⊗ t` with the differential of a layer, for `g` of parity
+`o`: `sgn ∘ g = ε • g ∘ sgn` and `d ∘ g - ε • g ∘ d = e`, where `ε = sg o`. -/
+theorem mapRLayerV_d (o : Bool) {M M' : C.RightModule}
+    (g e : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (hsgn : ∀ c m, (M'.obj c).sgn (g c m) = sg o • g c ((M.obj c).sgn m))
+    (he : ∀ c m, (M'.obj c).d (g c m) - sg o • g c ((M.obj c).d m) = e c m)
+    (W : C.Obj → GComplex k) (x : (layerW M W).V) :
+    (layerW M' W).d (mapRLayerV g W x) - sg o • mapRLayerV g W ((layerW M W).d x) =
+      mapRLayerV e W x := by
+  suffices h : (layerW M' W).d ∘ₗ mapRLayerV g W - sg o • (mapRLayerV g W ∘ₗ (layerW M W).d) =
+      mapRLayerV e W from LinearMap.congr_fun h x
+  refine layerW_ext fun c m t => ?_
+  have hs := hsgn c m
+  have he' := he c m
+  cases o
+  · simp only [sg_false, one_smul] at hs he' ⊢
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, mapRLayerV_gen, layerW_d_gen, map_add,
+      ← he', hs, map_sub, LinearMap.sub_apply]
+    abel
+  · simp only [sg_true, neg_smul, one_smul, sub_neg_eq_add] at hs he' ⊢
+    simp only [LinearMap.add_apply, LinearMap.comp_apply, mapRLayerV_gen, layerW_d_gen, map_add,
+      ← he', hs, map_neg, LinearMap.neg_apply, LinearMap.add_apply]
+    abel
+
+/-- The map `m ⊗ t ↦ g m ⊗ t` intertwines the outer faces up to the sign of its parity. -/
+theorem mapRLayerV_outer (o : Bool) {M M' : C.RightModule}
+    (g : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (hsgn : ∀ c m, (M'.obj c).sgn (g c m) = sg o • g c ((M.obj c).sgn m))
+    (hact : ∀ a b (m : (M.obj b).V) (f : (C.Hom a b).V),
+      g a (M.actR a b m f) = M'.actR a b (g b m) f)
+    (W : C.Obj → GComplex k) (b : ∀ c, (barStep C W c).V →ₗ[k] (W c).V)
+    (x : (layerW M (barStep C W)).V) :
+    mapRLayerV g W (barOuterW M W b x) =
+      sg o • barOuterW M' W b (mapRLayerV g (barStep C W) x) := by
+  suffices h : mapRLayerV g W ∘ₗ barOuterW M W b =
+      sg o • (barOuterW M' W b ∘ₗ mapRLayerV g (barStep C W)) from LinearMap.congr_fun h x
+  refine layerW_ext₂ fun c c' m a t => ?_
+  have hs := hsgn c m
+  cases o
+  · simp only [sg_false, one_smul] at hs ⊢
+    simp only [LinearMap.comp_apply, mapRLayerV_gen, barOuterW_gen, map_sub, barActRightL_gen,
+      hact, hs]
+  · simp only [sg_true, neg_smul, one_smul] at hs ⊢
+    simp only [LinearMap.comp_apply, LinearMap.neg_apply, mapRLayerV_gen, barOuterW_gen, map_sub,
+      barActRightL_gen, hact, hs, map_neg, LinearMap.neg_apply]
+    abel
+
+theorem mapRLayerV_id {M : C.RightModule} {g : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V}
+    (hg : ∀ c m, g c m = m) (W : C.Obj → GComplex k) (x : (layerW M W).V) :
+    mapRLayerV g W x = x := by
+  suffices h : mapRLayerV g W = LinearMap.id from LinearMap.congr_fun h x
+  refine layerW_ext fun c m t => ?_
+  simp only [mapRLayerV_gen, hg, LinearMap.id_apply]
+
+theorem mapRLayerV_zero {M M' : C.RightModule} (W : C.Obj → GComplex k) (x : (layerW M W).V) :
+    mapRLayerV (fun c => (0 : (M.obj c).V →ₗ[k] (M'.obj c).V)) W x = 0 := by
+  suffices h : mapRLayerV (fun c => (0 : (M.obj c).V →ₗ[k] (M'.obj c).V)) W = 0 from
+    LinearMap.congr_fun h x
+  refine layerW_ext fun c m t => ?_
+  simp only [mapRLayerV_gen, LinearMap.zero_apply, map_zero]
+
+/-- The map on the layer of length `s` induced by a family `g : M → M'`. -/
+noncomputable def mapRBarLayer {M M' : C.RightModule} (g : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (L : C.LeftModule) (s : ℕ) : (barLayer M L s).V →ₗ[k] (barLayer M' L s).V :=
+  mapRLayerV g (barT L s)
+
+/-- The linear map `M ⊗^L_C L → M' ⊗^L_C L`, `m ⊗ t ↦ g m ⊗ t`, induced by a family of linear
+maps `g : M → M'`. -/
+noncomputable def barMapRL {M M' : C.RightModule} (g : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (L : C.LeftModule) : (barTensor M L).V →ₗ[k] (barTensor M' L).V :=
+  show (⨁ s : ℕ, (barLayer M L s).V) →ₗ[k] (⨁ s : ℕ, (barLayer M' L s).V) from
+    DirectSum.lmap (fun s => mapRBarLayer g L s)
+
+theorem barMapRL_incl {M M' : C.RightModule} (g : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (L : C.LeftModule) (s : ℕ) (x : (barLayer M L s).V) :
+    barMapRL g L (barLayerIncl M L s x) = barLayerIncl M' L s (mapRBarLayer g L s x) :=
+  DirectSum.lmap_lof (fun s => mapRBarLayer g L s) s x
+
+theorem barMapRight_f_eq {M M' : C.RightModule} (φ : M.Hom M') (L : C.LeftModule)
+    (x : (barTensor M L).V) : (barMapRight φ L).f x = barMapRL (fun c => (φ.app c).f) L x :=
+  rfl
+
+theorem barMapRL_comp {M M' M'' : C.RightModule}
+    (g₁ : ∀ c, (M'.obj c).V →ₗ[k] (M''.obj c).V) (g₂ : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (L : C.LeftModule) (x : (barTensor M L).V) :
+    barMapRL g₁ L (barMapRL g₂ L x) = barMapRL (fun c => g₁ c ∘ₗ g₂ c) L x := by
+  suffices h : barMapRL g₁ L ∘ₗ barMapRL g₂ L = barMapRL (fun c => g₁ c ∘ₗ g₂ c) L from
+    LinearMap.congr_fun h x
+  refine barTensor_ext fun s y => ?_
+  rw [LinearMap.comp_apply, barMapRL_incl, barMapRL_incl, barMapRL_incl]
+  exact congrArg _ (mapRLayerV_comp g₁ g₂ (barT L s) y)
+
+theorem barMapRL_add {M M' : C.RightModule} (g₁ g₂ : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (L : C.LeftModule) (x : (barTensor M L).V) :
+    barMapRL (fun c => g₁ c + g₂ c) L x = barMapRL g₁ L x + barMapRL g₂ L x := by
+  suffices h : barMapRL (fun c => g₁ c + g₂ c) L = barMapRL g₁ L + barMapRL g₂ L from
+    LinearMap.congr_fun h x
+  refine barTensor_ext fun s y => ?_
+  rw [LinearMap.add_apply, barMapRL_incl, barMapRL_incl, barMapRL_incl, ← map_add]
+  exact congrArg _ (LinearMap.congr_fun (mapRLayerV_add g₁ g₂ (barT L s)) y)
+
+theorem barMapRL_congr {M M' : C.RightModule} {g g' : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V}
+    (h : ∀ c m, g c m = g' c m) (L : C.LeftModule) (x : (barTensor M L).V) :
+    barMapRL g L x = barMapRL g' L x := by
+  obtain rfl : g = g' := funext fun c => LinearMap.ext (h c)
+  rfl
+
+theorem barMapRL_id {M : C.RightModule} {g : ∀ c, (M.obj c).V →ₗ[k] (M.obj c).V}
+    (hg : ∀ c m, g c m = m) (L : C.LeftModule) (x : (barTensor M L).V) : barMapRL g L x = x := by
+  suffices h : barMapRL g L = LinearMap.id from LinearMap.congr_fun h x
+  refine barTensor_ext fun s y => ?_
+  rw [barMapRL_incl, LinearMap.id_apply]
+  exact congrArg _ (mapRLayerV_id hg (barT L s) y)
+
+theorem barMapRL_zero {M M' : C.RightModule} (L : C.LeftModule) (x : (barTensor M L).V) :
+    barMapRL (fun c => (0 : (M.obj c).V →ₗ[k] (M'.obj c).V)) L x = 0 := by
+  suffices h : barMapRL (fun c => (0 : (M.obj c).V →ₗ[k] (M'.obj c).V)) L = 0 from
+    LinearMap.congr_fun h x
+  refine barTensor_ext fun s y => ?_
+  rw [barMapRL_incl, LinearMap.zero_apply]
+  exact (congrArg _ (mapRLayerV_zero (barT L s) y)).trans (map_zero _)
+
+/-- **The commutator of an induced map with the total differential.** For `g` of parity `o`
+with `g (m • a) = (g m) • a`, `sgn ∘ g = ε • g ∘ sgn` and `d ∘ g - ε • g ∘ d = e`, where
+`ε = sg o`: `D ∘ G - ε • G ∘ D = barMapRL e`. -/
+theorem barMapRL_d (o : Bool) {M M' : C.RightModule}
+    (g e : ∀ c, (M.obj c).V →ₗ[k] (M'.obj c).V)
+    (hsgn : ∀ c m, (M'.obj c).sgn (g c m) = sg o • g c ((M.obj c).sgn m))
+    (hact : ∀ a b (m : (M.obj b).V) (f : (C.Hom a b).V),
+      g a (M.actR a b m f) = M'.actR a b (g b m) f)
+    (he : ∀ c m, (M'.obj c).d (g c m) - sg o • g c ((M.obj c).d m) = e c m)
+    (L : C.LeftModule) (x : (barTensor M L).V) :
+    (barTensor M' L).d (barMapRL g L x) - sg o • barMapRL g L ((barTensor M L).d x) =
+      barMapRL e L x := by
+  suffices h : (barTensor M' L).d ∘ₗ barMapRL g L - sg o • (barMapRL g L ∘ₗ (barTensor M L).d) =
+      barMapRL e L from LinearMap.congr_fun h x
+  have hd : ∀ s (y : (barLayer M L s).V), (barLayer M' L s).d (mapRBarLayer g L s y) -
+      sg o • mapRBarLayer g L s ((barLayer M L s).d y) = mapRBarLayer e L s y :=
+    fun s y => mapRLayerV_d o g e hsgn he (barT L s) y
+  refine barTensor_ext fun s y => ?_
+  rcases s with _ | s
+  · rw [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      barMapRL_incl, barMapRL_incl, barTensor_d_layerIncl_zero, barTensor_d_layerIncl_zero,
+      barMapRL_incl, ← hd 0 y, map_sub, map_zsmul]
+  · have ho : mapRBarLayer g L s (barOuter M L s y) =
+        sg o • barOuter M' L s (mapRBarLayer g L (s + 1) y) :=
+      mapRLayerV_outer o g hsgn hact (barT L s) (barFace L s) y
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      barMapRL_incl, barMapRL_incl, barTensor_d_layerIncl_succ, barTensor_d_layerIncl_succ,
+      map_add, barMapRL_incl, barMapRL_incl, ho, ← hd (s + 1) y, map_sub, map_zsmul, map_zsmul,
+      smul_add]
+    cases o
+    · simp only [sg_false, one_smul]
+      abel
+    · simp only [sg_true, neg_smul, one_smul, neg_neg]
+      abel
+
 end DGCat
 
 end ExoticS4

@@ -188,6 +188,15 @@ theorem LeftModule.HasRelativeBound.of_quasiIso {L L' : C.LeftModule} (φ : L.Ho
     fun hL M hM => GComplex.CohGE.of_injective (barMap M φ)
       (barMap_quasiIso M φ hφ).1 (hL M hM)⟩
 
+/-- Relative bounds of right modules are invariant under quasi-isomorphism. -/
+theorem RightModule.HasRelativeBound.of_quasiIso {M M' : C.RightModule} (φ : M.Hom M')
+    (hφ : ∀ c, (φ.app c).QuasiIso) (d : ℤ) :
+    M.HasRelativeBound d ↔ M'.HasRelativeBound d :=
+  ⟨fun hM L hL => GComplex.CohGE.of_surjective (barMapRight φ L)
+      (barMapRight_quasiIso φ L hφ).2 (hM L hL),
+    fun hM L hL => GComplex.CohGE.of_injective (barMapRight φ L)
+      (barMapRight_quasiIso φ L hφ).1 (hM L hL)⟩
+
 end Field
 
 /-- A representable left module has relative bound zero: `M ⊗^L_C Hom(a, -) ≃ M a`. -/

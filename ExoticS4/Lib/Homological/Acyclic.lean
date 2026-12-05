@@ -65,6 +65,36 @@ theorem Hom.acyclic_cone {A B : GComplex k} (φ : Hom A B) (hφ : φ.QuasiIso) :
   refine ⟨(-u + v, -w), ?_⟩
   simp [cone, hu, hv, hw, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
 
+/-- **A chain map with an acyclic cone is a quasi-isomorphism.** Here the cone of `Φ : X → Y`
+is any complex `Z` with linear maps `I : Y → Z`, `J : X → Z`, `P : Z → X`, `Q : Z → Y` satisfying
+the relations of the inclusions and projections of `X[1] ⊕ Y`. Only `I` has to be a chain map. -/
+theorem Hom.quasiIso_of_acyclic_cone {X Y Z : GComplex k} (Φ : Hom X Y) (hZ : Z.Acyclic)
+    (I : Y.V →ₗ[k] Z.V) (J : X.V →ₗ[k] Z.V) (P : Z.V →ₗ[k] X.V) (Q : Z.V →ₗ[k] Y.V)
+    (hI : ∀ y, Z.d (I y) = I (Y.d y)) (hJ : ∀ x, Z.d (J x) + J (X.d x) = I (Φ.f x))
+    (hP : ∀ z, X.d (P z) + P (Z.d z) = 0) (hPJ : ∀ x, P (J x) = x) (hPI : ∀ y, P (I y) = 0)
+    (hQI : ∀ y, Q (I y) = y) (hJP : ∀ z, J (P z) + I (Q z) = z) : Φ.QuasiIso := by
+  refine ⟨LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun ξ hξ => ?_), fun ξ => ?_⟩
+  · obtain ⟨x, hx, rfl⟩ := exists_cls ξ
+    rw [Hom.mapH_cls, cls_eq_zero_iff_exists] at hξ
+    obtain ⟨w, hw⟩ := hξ
+    have hJx : Z.d (J x) = I (Φ.f x) := by simpa only [hx, map_zero, add_zero] using hJ x
+    obtain ⟨u, hu⟩ := hZ.cycle_bounds (J x - I w) (by rw [map_sub, hJx, hI, hw, sub_self])
+    have hPu : X.d (P u) + x = 0 := by
+      simpa only [hu, map_sub, hPJ, hPI, sub_zero] using hP u
+    exact (cls_eq_zero_iff_exists X x hx).mpr
+      ⟨-P u, (map_neg _ _).trans (neg_eq_iff_eq_neg.mpr (eq_neg_of_add_eq_zero_left hPu))⟩
+  · obtain ⟨y, hy, rfl⟩ := exists_cls ξ
+    obtain ⟨u, hu⟩ := hZ.cycle_bounds (I y) (by rw [hI, hy, map_zero])
+    have hp : X.d (P u) = 0 := by simpa only [hu, hPI, add_zero] using hP u
+    have hJP' : Z.d (J (P u)) = I (Φ.f (P u)) := by
+      simpa only [hp, map_zero, add_zero] using hJ (P u)
+    have he := congrArg Z.d (hJP u)
+    rw [map_add, hJP', hI, ← map_add, hu] at he
+    have hy' : Φ.f (P u) + Y.d (Q u) = y := by
+      simpa only [hQI] using congrArg Q he
+    exact ⟨X.cls (P u) hp, (Φ.mapH_cls _ hp).trans
+      (cls_eq_of_sub_eq_d _ hy (Φ.map_closed hp) (Q u) (eq_sub_of_add_eq' hy')).symm⟩
+
 /-- An acyclic complex has no cohomology below any diagonal degree. -/
 theorem Acyclic.cohGE {A : GComplex k} (hA : A.Acyclic) (n : ℤ) : A.CohGE n :=
   fun _ _ => eq_bot_iff.mpr fun ξ _ => by simpa only [Submodule.mem_bot] using hA.eq_zero ξ

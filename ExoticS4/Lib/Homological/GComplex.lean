@@ -264,6 +264,12 @@ theorem sgn_eq_smul (A : GComplex k) {h q : ℤ} {x : A.V} (hx : x ∈ A.deg h q
     A.sgn x = (((Int.negOnePow h : ℤˣ) : ℤ) : k) • x := by
   rw [A.sgn_deg h q x hx, Int.cast_smul_eq_zsmul]
 
+/-- The parity operator fixes the elements of homological degree zero. -/
+theorem sgn_of_mem_deg_zero (A : GComplex k) {q : ℤ} {x : A.V} (hx : x ∈ A.deg 0 q) :
+    A.sgn x = x := by
+  rw [A.sgn_deg 0 q x hx]
+  simp
+
 theorem negOnePow_pred_val (h : ℤ) :
     ((Int.negOnePow (h - 1) : ℤˣ) : ℤ) = -((Int.negOnePow h : ℤˣ) : ℤ) := by
   have : Int.negOnePow h = -Int.negOnePow (h - 1) := by
@@ -623,6 +629,25 @@ def coneIncl {A B : GComplex k} (φ : Hom A B) : Hom B (cone φ) where
     exact (by simp : LinearMap.inr k A.V B.V (B.d b) =
       (LinearMap.coprod (LinearMap.prod (-A.d) φ.f) (LinearMap.inr k A.V B.V ∘ₗ B.d)) (0, b))
   deg_le := fun h q b hb => ⟨zero_mem _, hb⟩
+
+/-- The map of cones `(a, b) ↦ (a, v b)` induced by a chain map `v : B → B'` with
+`v ∘ φ = ψ`. -/
+def coneMap {A B B' : GComplex k} (φ : Hom A B) (ψ : Hom A B') (v : Hom B B')
+    (h : ∀ a, v.f (φ.f a) = ψ.f a) : Hom (cone φ) (cone ψ) where
+  f := LinearMap.prodMap LinearMap.id v.f
+  comm := by
+    refine LinearMap.ext fun x => ?_
+    obtain ⟨a, b⟩ := x
+    change LinearMap.prodMap LinearMap.id v.f ((cone φ).d ((a, b) : A.V × B.V)) =
+      (cone ψ).d ((a, v.f b) : A.V × B'.V)
+    rw [cone_d_apply, cone_d_apply, LinearMap.prodMap_apply, LinearMap.id_apply, map_add, h,
+      v.comm_apply]
+  deg_le := fun _ _ _ hx => ⟨hx.1, v.deg_le _ _ hx.2⟩
+
+theorem coneMap_apply {A B B' : GComplex k} (φ : Hom A B) (ψ : Hom A B') (v : Hom B B')
+    (h : ∀ a, v.f (φ.f a) = ψ.f a) (a : A.V) (b : B.V) :
+    (coneMap φ ψ v h).f ((a, b) : A.V × B.V) = ((a, v.f b) : A.V × B'.V) :=
+  rfl
 
 /-! ### Complexes concentrated in bidegree `(0, 0)` -/
 

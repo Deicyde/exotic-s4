@@ -179,7 +179,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | H.11 | X l.8141-8144 | `SectorSplitting.restrict_hasRelativeBound`, `SectorSplitting.cone_ofElement_restrict` | same | T | M | H.4 | todo | |
 | H.12 | | `GComplex.CohGE.of_quasiIsomorphic` | same | T | S | H.1 | done | via `GComplex.HProj`, `Hom.exists_mem_Hδ_of_mapH_mem`, `CohGE.of_surjective` |
 | H.13 | X l.8137-8155 | `survival_of_strict`, `SectorSplitting`, `sector_survival` | same | D+T | S | H.5-H.12, III.1 | done | the abstract survival lemma; proved from H.5-H.12 and III.1 |
-| H.14 | X l.8000-8001 | `DGFunctor.NatQuasiIso`, `DGFunctor.IsStrict.of_natQuasiIso` | `Lib/Homological/Filtration.lean` | D+T | M | H.4 | todo | strictness transported along a natural quasi-isomorphism; for the homological agent |
+| H.14 | X l.8000-8001 | `DGFunctor.NatQuasiIso`, `DGFunctor.IsStrict.of_natQuasiIso` | `Lib/Homological/Filtration.lean` | D+T | M | H.4 | done | composing with `η` maps the cofibres of `F` and `G` at `a` to a common cone by objectwise quasi-isomorphisms (`GComplex.coneMap_quasiIso`); relative bounds transfer by `HasRelativeBound.of_quasiIso`, on the right side via `barMapRight_quasiIso` |
 | H.15 | | `GComplex.cohGE_of_cone`, `GComplex.injective_of_cone_cohGE` | same | T | S-M | H.1 | done | long exact sequence of a cone, proved directly from the cone differential |
 | H.16 | X l.5155-5160, 6445-6447 | `GComplex.Filtration`, `.cohGE`, `.incl_zero_injective`, `GComplex.Filtered`, `GComplex.DoubleFiltered` | same | D+T | S | H.15, H.12 | done | proved from H.15 and H.12 |
 | A.1 | X l.8156-8180 | `linearIndependent_of_detection` | `Lib/Algebra/Toolkit.lean` | T | S | | done | |
