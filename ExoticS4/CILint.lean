@@ -114,6 +114,7 @@ import ExoticS4.Lib.Homological.DGCat.BarAcyclic
 import ExoticS4.Lib.Homological.DGCat.BarCone
 import ExoticS4.Lib.Homological.DGCat.BarFaces
 import ExoticS4.Lib.Homological.DGCat.BarFiltration
+import ExoticS4.Lib.Homological.DGCat.BarHigher
 import ExoticS4.Lib.Homological.DGCat.BarLength
 import ExoticS4.Lib.Homological.DGCat.BarMap
 import ExoticS4.Lib.Homological.DGCat.BarMapCoherent
@@ -345,6 +346,7 @@ import ExoticS4.Paper.Handles.Sewing
 import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
+import ExoticS4.Paper.Manifold.BarAttachment
 import ExoticS4.Paper.Manifold.BarPantsCollar
 import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
