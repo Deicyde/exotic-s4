@@ -97,10 +97,10 @@ forces `4I³ - J₄² ≠ 0`). Let `L` be any field extension of `k` and let `T,
 curve contains the generic point of the surface; this is implied by the paper's hypothesis that
 the curve passes through the geometric generic point). Then `T, U, Z` are constant.
 
-The hypothesis `hdeg` is what `ExoticS4.Characters.j_degree_certified` (which rests on
-`ExoticS4.Certificate.certificate_char_zero`) proves at `(q, Q, h, H') = (2, 3, 1, 2)` over `ℚ`.
-Not formalised: the base change of that certificate from `ℚ` to `k`, and the paper's passage to
-a nonempty Zariski open set of parameters by semicontinuity. -/
+The hypothesis `hdeg` is proved in `ExoticS4.Characters.Generic.exists_open_j_degree` for all
+parameters outside the zero set of a nonzero polynomial, over every field in which `6 ≠ 0`
+(and in `ExoticS4.Characters.Generic.j_degree_spec` at `(2, 3, 1, 2)` over every field of
+characteristic zero). -/
 theorem matchingSurface_not_uniruled {k : Type*} [Field k] [IsAlgClosed k] [CharZero k]
     {q Q h H' : k}
     (hdeg : max (jInvariant q Q h H').num.natDegree (jInvariant q Q h H').denom.natDegree = 36)
