@@ -678,3 +678,36 @@ construct an oriented foam comparison, or settle which geometric move increases 
 in the mirrored conventions of F lines 1272–1283. Those remain explicit obligations;
 R3 cross-word maps and movie events remain with k4r3/rmaps respectively.
 No new `sorry`, axiom or paper discrepancy is introduced.
+
+## Bent endpoints and computed Hom reductions (mmtools)
+
+`Movie/Bent.lean` fixes both `Unit ↪ Bool` turnback embeddings. Its four-arc
+resolution endpoints have checked retained arcs and colour equations. For each
+R2 alignment and either retained cut, `toCommonStrand` computes a homotopy
+equivalence to the same exact single-term `curlStrand` complex, using the merged
+cap/cup contraction and an explicit relabelling cylinder. `homReduction` therefore
+compares maps between any of these four endpoints without caller-supplied endpoint
+isomorphisms. These are concrete bent R2 endpoints; the different overlapping
+placements inside the actual MM7/MM9 clips, the bent R1/saddle endpoints of MM13,
+and their geometric identifications remain open. In particular, replacing a
+missing stationary overlap identification by `toCommonStrand` would not certify MM9.
+
+`Movie/Reduction.lean` supplies finite `ReductionToSingle` programs. Gaussian steps
+take raw `SplitPivot` data and compute their corrected maps and contraction via
+PR #201; expansion steps take explicit vertex isomorphisms such as `FoamCat.delooping`.
+`equiv`, `homReduction`, and `compare_one` compose those steps automatically. The
+program does not search for pivots or assert that every foam complex reduces to one term.
+
+`Movie/EmptyHom.lean` computes an actual generated foam base-Hom equivalence for
+the empty web over **the full matrix coefficient ring**, `FoamCat P R`. Every arrow
+is its unique entry times the identity; no spanning assumption is used. Combined
+with a reduction program ending at this empty web, this supplies both the computed
+cancellation and the base-Hom coordinate. It does **not** prove the general degree-zero
+matching Hom bound for the integral lattice `FoamCat P k` inside a larger `R`.
+That still requires coefficient descent/integrality (and a faithful coefficient map),
+or a direct generated-lattice spanning proof. Delooping and Gaussian cancellation
+alone do not supply that theorem. The matching spanning work remains with K.1d.
+
+No new sorry, axiom or `native_decide` is introduced. No discrepancy was found in
+F lines 1201–1247 or 1272–1283; F's invocation of a signed functor is still an
+implementation target, not a theorem obtained from the present helpers.
