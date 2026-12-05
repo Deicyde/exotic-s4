@@ -334,6 +334,7 @@ import ExoticS4.Lib.Movie.Geometric
 import ExoticS4.Lib.Movie.GermTransport
 import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
+import ExoticS4.Lib.Movie.InputBoundary
 import ExoticS4.Lib.Movie.LinkCharts
 import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.LinkTwist
