@@ -84,6 +84,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Basic
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Contraction
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTerm
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTermSwap
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.One
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
@@ -93,6 +94,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ThreeResolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoFoams
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoMaps
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoParallel
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.TwoRelations
 import ExoticS4.Lib.Gl2.Tangle.Relations
 import ExoticS4.Lib.Gl2.Tangle.Shift
@@ -148,6 +150,8 @@ import ExoticS4.Lib.Homological.Hochschild.Normalization
 import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
 import ExoticS4.Lib.Homological.Hochschild.Unreduced
 import ExoticS4.Lib.Homological.Hochschild.Words
+import ExoticS4.Lib.Homological.Koszul
+import ExoticS4.Lib.Homological.Quotient
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.Subcomplex
 import ExoticS4.Lib.Homological.Survival
@@ -332,6 +336,7 @@ import ExoticS4.Lib.Strict.TorusBandObstruction
 import ExoticS4.Lib.Strict.Totalization
 import ExoticS4.Lib.Strict.TowerCohomology
 import ExoticS4.Lib.Strict.TraceFubini
+import ExoticS4.Lib.Strict.TraceGrading
 import ExoticS4.Lib.Strict.TraceInternal
 import ExoticS4.Lib.Strict.TraceModules
 import ExoticS4.Lib.Strict.Unipotent
@@ -363,6 +368,7 @@ import ExoticS4.Paper.Handles.TraceCharts
 import ExoticS4.Paper.Manifold.ArtinComparison
 import ExoticS4.Paper.Manifold.ArtinLoops
 import ExoticS4.Paper.Manifold.BarAttachment
+import ExoticS4.Paper.Manifold.BarFourModel
 import ExoticS4.Paper.Manifold.BarPantsCollar
 import ExoticS4.Paper.Manifold.BaseEndSeams
 import ExoticS4.Paper.Manifold.Bundle
