@@ -142,7 +142,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
 | F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | todo | owner `Lib/Gl2/`; `T = 0` only |
-| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` is a theorem from the fields |
+| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
 | F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
@@ -181,7 +181,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.7 | self-transport X l.746-760 | `KnotBarSphere.exterior_free` | same | F | M | I.3 | todo | owner `Topology/` |
 | I.8 | Lemma 2.1 X l.761-815 | `KnotBarSphere.exterior_free` | same | F | M | I.6, I.7 | todo | owner `Topology/` |
 | I.9 | Theorem 2.2 X l.816-856 | `KnotBarSphere.exterior_free` | same | F | M | I.8, I.2, I.4 | todo | owner `Topology/` |
-| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem is an S target |
+| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem done |
 | I.11 | Proposition 2.3 X l.889-907 | `KnotBarSphere.simplyConnected`, `.euler`, `KnotBarSphere.homotopyEquiv_sphere` | same | F, T | M | I.9, I.10, T.6 | done (theorem), todo (fields) | |
 | I.12 | `D(n)`, `K(p)` X l.926-963 | `KnotBarSphere.bars` (parameters `p₁ p₂`) | same | D (C6) | M | | todo | knots not formalized |
 | I.13 | surgery description X l.964-978 | none | | | M | | todo | off path |
