@@ -7,6 +7,7 @@ import ExoticS4.Paper.PlanarHom.Simplex
 import ExoticS4.Paper.PlanarHom.Degree
 import ExoticS4.Paper.PlanarHom.Recovery
 import ExoticS4.Paper.PlanarHom.Tracks
+import ExoticS4.Paper.PlanarHom.TrackOrder
 import ExoticS4.Paper.PlanarHom.GradedTransfer
 import ExoticS4.Paper.PlanarHom.AnnularBound
 
