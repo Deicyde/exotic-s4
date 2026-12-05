@@ -264,6 +264,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | GM.6a | F l.587-601 | `Movie.isotopic_local_generation` | `Lib/Movie/Geometric.lean` | T | L-XL | relative fragmentation, actual intermediate fillings | todo (sorry) | 2-6k lines; ball-supported geometric comparisons, not syntactic Carter-Saito completeness |
 | GM.6b | F l.601-605, 700-713 | substitution, rounding, bends and pasting realization | `Lib/Movie/` | D+T | L-XL | GM.3, GM.5 | todo | 2.5-6.5k lines; includes common-surface compatibility for three caps |
 
+### GM.2/GM.3 leaves (gm3)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| GM.2h | F l.582-598 | relative Morse heights and finite regular bands | `Lib/Movie/Height.lean` | T | S | TauCeti relative Morse, critical bands | done (gm3: scalar leaf) | relative Morse perturbation stationary near a closed set and finite regular height bands; several critical points can share one value; embedded perturbation/projection strata remain |
+| GM.3t | F l.599-601 | support-relative ball presentation/completeness targets | `Lib/Movie/BallContracts.lean` | D | S | GM.1 frozen syntax, `RealizesMotion` | done (gm3: statements only) | explicit fixed-ball/open-collar motions, adapted intermediate movies, realization/coherence and presentation/completeness/soundness targets; no inhabitant or Carter-Saito list |
+
 ### Recognition (owner `Lib/HomotopySphere/`)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
