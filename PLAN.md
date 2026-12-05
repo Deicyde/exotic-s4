@@ -212,7 +212,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | done (`exists_tangent`), todo (pin fields) | |
 | I.22 | Proposition 3.2(2) X l.1208-1313 | `ExternalWord`, `ExternalWord.eval`, `BarGroups.piece`, `.incl`, `MatchedPin.rigid` | same, `Paper/Construction.lean` | F (C7) | L | I.17, I.20, I.21 | todo | restricted to external words (review item 1); partial results in `Paper/Characters/Matching.lean`; degree 36 on a nonempty Zariski open set proved in `GenericOpen.lean` (`exists_open_j_degree`), external inputs in `External.lean` |
 | I.23 | Prop 3.2(3), Prop 3.3 X l.1164, 1327-1414 | none | | | L | | todo | off path except through I.24 |
-| I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking` (`.two_le_genus`, `.pants_cover`, `.independent`), `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | 3.4(1) and the Heegaard surface not recorded |
+| I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking`, `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | `NarrowMarking` restated on a triangulation with `g + 1` vertices, genus at least two, cuffs in single vertex groups (review item 9); group theory of the proof in `Paper/Characters/Marking.lean`, external inputs in `External.lean` |
 
 ### Part II (X Sections 4-6)
 
@@ -351,7 +351,7 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | 3 (unprojected strictness) | resolved | `PolygonModule.sectors : DGCat.SectorSplitting`; `PageEstimate` has the sector factors `F1 χ`, `F2 χ`, sectorwise strictness, `toF1_equiv`, and `diagram` as an equality of dg functors. |
 | 4 (universal detection) | resolved | `exists_detectionSetup : ∃ G : DerivedGluingTheory ℂ, Nonempty (DetectionSetup G)`. |
 | 8 (`SweepTheory` empty) | partly | `one`, `coeff_one` (`T_1 = 2`), `width_vac`; `leadingCone` removed and `leading` states invertibility of the leading coefficient itself. Words and widths are still abstract (a theory with all widths zero is not excluded): needs links as geometric objects in `FaceTheory`. |
-| 9 (`NarrowMarking` vacuous) | partly | `two_le_genus`, `pants_cover`; existence only claimed over `ℂ`. The Heegaard surface and 3.4(1) need the three-manifold `H`. |
+| 9 (`NarrowMarking` vacuous) | mostly | `two_le_genus`, the triangulation model (`triangle`, `two_faces`), 3.4(1) as `narrow` via `BarGroups.incl`; existence only claimed over `ℂ`. The Heegaard surface and its disk systems need the three-manifold `H`. |
 | 10 (annular data disconnected) | partly | `lemma_7_9` is the actual cohomology statement (arc-group agent); the unused argument of `exists_annularTheory` is removed. The defect is still not the defect of a comparison functor, and `Ann` is not tied to the gluing theory. `AnnularTheory` is not used by `Main.lean`. |
 | 11 (chain links replaced by conclusions) | partly | `toClv` now composes `prop_6_5`, `locMid` and `vertA`. Open: `pin` does not occur in the fields of `VacuumSewing` (the localizations are data); `layer`, `sewingLayer` are not tied to `N`, `K`; `thm_10_6_injective` and `thm_11_1_f` are fields, not derived from Sections 8-10 and from Theorem 11.1. |
 
