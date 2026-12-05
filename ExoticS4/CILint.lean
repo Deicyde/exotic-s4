@@ -102,6 +102,7 @@ import ExoticS4.Lib.Gl2.Tangle.Reidemeister.CurlMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTerm
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.FourTermSwap
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.One
+import ExoticS4.Lib.Gl2.Tangle.Reidemeister.OneCoefficients
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.ParallelMaps
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Resolution
 import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Three
