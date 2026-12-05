@@ -261,6 +261,7 @@ import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
+import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SurfaceCharts
 import ExoticS4.Lib.Strict.BarCompose
 import ExoticS4.Lib.Strict.BarComposeMap
