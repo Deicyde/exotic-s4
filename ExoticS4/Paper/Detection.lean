@@ -1,0 +1,102 @@
+/-
+Paper X, Theorem 1.2 (torus detection) and Theorem 1.1: assembly.
+-/
+module
+
+public import ExoticS4.Paper.Page
+
+/-!
+# Torus detection (paper X, Theorems 1.1 and 1.2)
+
+`DetectionSetup G` bundles the constructions of the paper for one pair of primes: the knot-bar
+sphere, the pin, the vacuum sewing, the polygon module and the page estimate. Its existence
+(`exists_detectionSetup`) is the construct node for the structure parameters
+`C6`-`C8`, `C10`, `C11` of `PLAN.md`. The components are dependent (each is built from the
+previous one), so their construction is one existence statement; it is to be proved by
+defining the five components in turn and proving their fields.
+
+From a `DetectionSetup` the theorems below are proved, not assumed: equality of images
+(node G.1), Theorem 1.2 (node G.2), Theorem 1.1(1) (node G.3a) and the headline (node G.3b).
+-/
+
+@[expose] public section
+
+namespace ExoticS4
+
+variable {k : Type} [Field k] [CharZero k]
+
+/-- **The constructions of paper X for one member of the family** (construct nodes C6-C8,
+C10, C11).
+
+* `p₁, p₂`: the primes of `X_i = X(K(p₁), K(p₂))`, chosen by the density argument "Varying the
+  prime" (node I.19; X l.1103-1116). -/
+structure DetectionSetup (G : DerivedGluingTheory k) where
+  /-- The two primes. -/
+  (p₁ p₂ : ℕ)
+  prime₁ : p₁.Prime
+  prime₂ : p₂.Prime
+  distinct : p₁ ≠ p₂
+  /-- The knot-bar sphere (C6). -/
+  sphere : KnotBarSphere p₁ p₂
+  /-- The pin (C7). -/
+  pin : MatchedPin k sphere.bars
+  /-- The vacuum sewing (C8). -/
+  sewing : VacuumSewing G sphere pin
+  /-- The polygon module (C10). -/
+  polygon : PolygonModule sewing
+  /-- The page estimate (C11). -/
+  page : PageEstimate polygon
+
+/-- **Construct nodes C6-C8, C10, C11** (paper X, Sections 2-13): the constructions exist over
+an algebraically closed field of characteristic zero ("extending scalars as needed to use the
+chosen pin", X l.8157-8158). -/
+theorem exists_detectionSetup [IsAlgClosed k] (G : DerivedGluingTheory k) :
+    Nonempty (DetectionSetup G) := by
+  sorry
+
+namespace DetectionSetup
+
+variable {G : DerivedGluingTheory k} (D : DetectionSetup G)
+
+/-- The class `c_j ∈ H V(X)` of `j` parallel torus pairs on polygon `0` (X l.8158-8160). -/
+noncomputable abbrev torusClass (j : ℕ) : (G.eval D.sphere.X D.sphere.o D.sphere.cutY).V.H :=
+  G.torusClass D.sphere.X D.sphere.o D.sphere.cutY (D.sphere.cap 0) j
+
+/-- The left map `H V(X) → H W^fin` of X l.8161-8165. -/
+noncomputable def toFin :
+    (G.eval D.sphere.X D.sphere.o D.sphere.cutY).V.H →ₗ[k] D.polygon.Wfin.H :=
+  D.polygon.fin.mapH ∘ₗ D.sewing.toClv
+
+/-- **Node G.1, equality of images** (X l.8160-8173): "under the two maps
+`H^{0,0} V(X_i) → H^{0,0} W^fin ← (A_f)_{00}`, `c_j` and `t^j` have the same image." -/
+theorem toFin_torusClass (j : ℕ) :
+    D.toFin (D.torusClass j) = D.polygon.scalFin (D.polygon.t 0 ^ j) := by
+  simp only [toFin, LinearMap.comp_apply, torusClass, D.sewing.toClv_torusClass j]
+  exact D.polygon.fin_torus j
+
+/-- **Theorem 1.2 (Torus detection)** (node G.2; X l.269-272, proof l.8156-8180): "The images
+in `H^{0,0} V(X_i)` of the surfaces in Theorem 1.1(1), including the empty filling, are
+linearly independent." -/
+theorem torus_detection [IsAlgClosed k] : LinearIndependent k D.torusClass :=
+  linearIndependent_of_detection D.toFin D.polygon.scalFin D.page.scalFin_injective
+    D.torusClass (fun j : ℕ => D.polygon.t 0 ^ j) D.polygon.t_pow_linearIndependent
+    D.toFin_torusClass
+
+/-- **Theorem 1.1(1)** (node G.3a; X l.75-80, proof l.273-280): the parallel torus pairs are
+linearly independent in the skein lasagna module. -/
+theorem torusPairs_linearIndependent [IsAlgClosed k] :
+    LinearIndependent k
+      (G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0)) :=
+  G.torusPairs_linearIndependent D.sphere.X D.sphere.o D.sphere.cutY (D.sphere.cap 0)
+    D.torus_detection
+
+/-- **Theorem 1.1(2), "not diffeomorphic"** (node G.3b, ordinary route; blueprint 1.5): the
+knot-bar sphere is not diffeomorphic to `S⁴`. -/
+theorem isEmpty_diffeo [IsAlgClosed k] : IsEmpty (D.sphere.X.Diffeo standardS4) :=
+  G.lasagna.isEmpty_diffeo_of_linearIndependent D.sphere.X D.sphere.o
+    (fun i : Fin 2 => G.lasagna.torusPairs D.sphere.X D.sphere.o (D.sphere.cap 0) i)
+    (D.torusPairs_linearIndependent.comp (fun i : Fin 2 => (i : ℕ)) Fin.val_injective)
+
+end DetectionSetup
+
+end ExoticS4

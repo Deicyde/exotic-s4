@@ -1,0 +1,314 @@
+# PLAN: work ledger for the Lean skeleton
+
+Target: `ExoticS4.smooth_poincare_dimension_four_false` in `ExoticS4/Main.lean`, the negation of
+Mathlib's `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4` over all `M`.
+
+Sources: X = "Exotic four-spheres detected by Khovanov homology", F = "Gluing, sweep operators
+and skein width in dimension four". "X l.N" and "F l.N" are lines of the `pdftotext` files.
+Node ids are those of `blueprint/` (110-node critical-path DAG); ids `H.*`, `T.*`, `A.*`, `C*`
+are added here.
+
+## 0. How the skeleton is organized
+
+- **Real definitions.** `Lib/Homological` (bigraded complexes, dg categories, modules, two-sided
+  bar construction, relative bounds, strict maps), `Lib/Algebra` (trace identities, toolkit),
+  `Lib/Topology/Manifold4`, `Lib/Interfaces/HomotopySphere` (homology, Euler characteristic).
+- **Structure parameters.** Objects whose construction is a large task are fields of explicit
+  structures. Downstream statements take the structure as a parameter. Each has a "construct"
+  node (Section 2). No definition is `sorry`; `sorry` occurs only in `Prop` positions.
+- **Three kinds of node.**
+  - *theorem*: a Lean theorem, possibly `sorry`. Can be handed out now.
+  - *field*: a `Prop` field of a structure parameter, with the paper label in its docstring.
+    It becomes a theorem to prove once the data of that structure are defined (the matching
+    construct node). It cannot be proved in isolation.
+  - *def/data*: a definition or data field.
+- **Final composition.** `Main.lean` is proved, not `sorry`, from
+  `exists_derivedGluingTheory` (C3), `exists_detectionSetup` (C6-C8, C10, C11), the recognition
+  chain (T.*) and the assembled theorems G.1, G.2, G.3a, G.3b.
+- **End-game route.** The headline uses the ordinary lasagna module (invariance, `S⁴` has rank
+  at most one), blueprint route "G.3b alternative". It does not use F:1.1(4) second paragraph
+  (F.11), F:6.1 or F:6.9. The paper's derived puncture route (X l.281-293) is not formalized.
+
+### Interface caveats (read before proving a theorem that takes a structure parameter)
+
+1. Structures are interfaces in progress. A theorem `∀ D : S, P D` is intended to follow from
+   the fields of `S`. If a proof needs a property of the construction that is not a field, add
+   the field and record it here.
+2. `exists_detectionSetup G` is stated for every `G : DerivedGluingTheory k`. It is intended
+   for the constructed theory; it is provable for all `G` only if the fields of
+   `DerivedGluingTheory` suffice. `DerivedGluingTheory` records closed cutting faces only;
+   Part II of X needs faces with boundary, band bicategories and sweeps, which are attached
+   through `SweepTheory`, `Excision` and the fields of `VacuumSewing`.
+3. `KnotBarSphere p₁ p₂` does not characterize `X(K(p₁), K(p₂))`: `O`, the seams, slots and
+   bars are not formalized as manifolds. For that reason the sphere is existentially bundled
+   with everything built on it in `DetectionSetup`.
+
+## 1. Owners
+
+| Directory | Owner | Connects to |
+|---|---|---|
+| `ExoticS4/Certificate/` | certificate agent | `MatchedPin.rigid` (I.22) |
+| `ExoticS4/Topology/` | topology agent (Lemma 2.1-Prop 2.3 group theory) | `KnotBarSphere.exterior_free`, `.simplyConnected` (I.6-I.11) |
+| `ExoticS4/Lib/Gl2/` | gl2 agent | `Lib/Interfaces/Gl2Disk.lean` (C1, F.1-F.3) |
+| `ExoticS4/Lib/ArcGroup/` | arc-group agent | `Paper/Annular.lean` (`lemma_7_9`, `nu_surjective`, `thm_7_1_*`; III.4-III.11) |
+| `ExoticS4/Lib/HomotopySphere/` | recognition agent | `Lib/Interfaces/HomotopySphere.lean` (T.1-T.5) |
+| `ExoticS4/Paper/PlanarHom/` | planar-hom agent | `AnnularTheory.hom_h`, `.hom_delta`, `.end_rank` (III.2; X l.3980-4199) |
+| `ExoticS4/Paper/Characters/` | characters agent | `Paper/MatchedPin.lean` (I.14-I.24) |
+| `blueprint/blueprint-F.md` | F-blueprint agent | `Lib/Gluing/*` (F.4-F.25) |
+| everything else under `Lib/`, `Paper/`, `Main.lean` | skeleton | |
+
+## 2. Structure parameters still to be constructed
+
+| Id | Structure | File | Construct node | Covers | Size |
+|---|---|---|---|---|---|
+| C1 | `FunctorialGl2Theory k` | `Lib/Interfaces/Gl2Disk.lean` | `exists_functorialGl2Theory` (sorry) | F.1-F.3 | L-XL |
+| C2 | `CoherentDiskAlgebra k T` | `Lib/Gluing/Theory.lean` | field `disks` of C3 | F.4-F.6 | XL |
+| C3 | `DerivedGluingTheory k` | `Lib/Gluing/Theory.lean` | `exists_derivedGluingTheory` (sorry) | F.1-F.12, includes C1, C2, C5 | XL |
+| C4 | `SweepTheory k F` | `Lib/Gluing/Sweep.lean` | `exists_sweepTheory` (sorry); also field `sweeps` of C8 | F.13-F.25 | XL |
+| C5 | `LasagnaTheory k` | `Lib/Lasagna/Module.lean` | field `lasagna` of C3 | Morrison-Walker-Wedrich module, invariance, `S⁴` | XL |
+| C6 | `KnotBarSphere p₁ p₂` | `Paper/Construction.lean` | field `sphere` of `DetectionSetup` | I.1-I.12 | L |
+| C7 | `MatchedPin k B` | `Paper/MatchedPin.lean` | field `pin` | I.14-I.24 | L-XL |
+| C8 | `VacuumSewing G K pin` | `Paper/Sewing.lean` | field `sewing` | II.5-II.21 | XL |
+| C9 | `AnnularTheory k` | `Paper/Annular.lean` | `exists_annularTheory` (sorry); also field `annular` of C10 | II.1-II.4, III.2-III.11 | XL |
+| C10 | `PolygonModule S` | `Paper/Polygon.lean` | field `polygon` | III.12-III.22 | XL |
+| C11 | `PageEstimate M` | `Paper/Page.lean` | field `page` | IV.1-IV.11 | XL |
+| C6-C8, C10, C11 | `DetectionSetup G` | `Paper/Detection.lean` | `exists_detectionSetup` (sorry) | the five dependent components | XL |
+
+Smaller carriers inside these: `FaceTheory`, `ClosedEvaluation`, `Excision`, `Cut`
+(`Lib/Gluing/Theory.lean`), `TorusCap` (`Lib/Lasagna/Module.lean`), `BarGroups`
+(`Paper/Construction.lean`), `NarrowMarking` (`Paper/MatchedPin.lean`).
+
+The final theorem is free of structure parameters once C3 and `DetectionSetup` are constructed.
+C1, C4, C9 are not used by `Main.lean` directly; they are inputs to the constructions of C3,
+C8 and C10.
+
+## 3. Ledger
+
+Size: S under 200 lines, M 200-1000, L 1000-5000, XL more or a new theory.
+Status: todo / in-progress / done. Kind: T theorem, F field, D definition or data.
+
+### Homological algebra and toolkit (added nodes)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| H.0 | conventions X l.211-217, F l.205-217 | `GComplex`, `Hom`, `H`, `Hdeg`, `Hδ`, `CohGE`, `QuasiIso` | `Lib/Homological/GComplex.lean` | D | S | | done | |
+| H.1 | | `Prop` fields of `GComplex.shift`, `unshift`, `qshift`, `tensor`, `sum`, `cone`, `coneIncl`, `unit`, `ofModule` | same | T | M | H.0 | todo | 27 `sorry` in `Prop` fields |
+| H.2 | bar construction F l.214-216, X l.253-258 | `DGCat`, `LeftModule`, `RightModule`, `barTensor`, `barPairWith`, `barClass`, `yoneda`, `ofAlgebra`, cones | `Lib/Homological/DGCat.lean` | D+T | M | H.1 | todo | data done; `barTensor.d_sq` checks the sign conventions and should be proved first |
+| H.3 | | `barTensor_mapLeft_exists`, `barTensor_mapRight_exists` | same | T | M | H.2 | todo | |
+| III.1 | Def relative bound, strict; bar-shift lemma X l.3800-3812 | `LeftModule.HasRelativeBound`, `DGFunctor.IsStrict`, `LeftModule.hasRelativeBound_of_strict` | `Lib/Homological/RelativeBound.lean` | D+T | M | H.2 | todo | early target |
+| H.4 | | `LeftModule.HasRelativeBound.of_quasiIso`, `yoneda_hasRelativeBound`, `barTensor_yoneda_quasiIso` | same | T | M | H.2 | todo | |
+| H.5 | X l.6753-6757 | `LeftModule.pair_injective_of_cofiber_bound` | same | T | M | H.4 | todo | abstract form of the injection from Theorem 11.1 |
+| A.1 | X l.8156-8180 | `linearIndependent_of_detection` | `Lib/Algebra/Toolkit.lean` | T | S | | done | |
+| A.2 | X l.8177-8180 | `linearIndependent_pow_of_transcendental` | same | T | S | | done | |
+| A.3 | X l.8177-8178 | `algebraMap_surjective_of_isAlgebraic` | same | T | S | | todo | |
+| A.4 | F l.2770-2787, X l.6955-6957 | `subsingleton_of_bijective_of_locallyNilpotent`, `locallyNilpotent_add` | same | T | S | | todo | |
+| A.5 | X l.8073-8094 | `central_of_sq_eq_one_of_ad_locallyNilpotent`, `isIdempotentElem_half_one_add` | same | T | S | | todo | part of IV.11 |
+| A.6 | | `LinearIndependent.restrictScalars_field` | same | T | S | | todo | not used by Main |
+
+### Recognition (owner `Lib/HomotopySphere/`)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| T.0 | | `ClosedSmooth4`, `standardS4` (`connected` is `sorry`) | `Lib/Topology/Manifold4.lean` | D | S | | todo | |
+| T.1 | | `ratHomology_finite` | `Lib/Interfaces/HomotopySphere.lean` | T | L | | todo | not used by Main; makes `eulerChar4` meaningful |
+| T.2 | Hurewicz, X l.906 | `intHomology_one_isZero` | same | T | M | | todo | |
+| T.3 | Poincaré duality, UCT, X l.905 | `intHomology_three_isZero_and_two_free` | same | T | XL | | todo | |
+| T.4 | | `eulerChar4_eq` | same | T | L | T.3 | todo | |
+| T.4' | | `isZero_of_free_of_finrank_eq_zero` | same | T | S | | todo | |
+| T.5 | Hurewicz, Whitehead, X l.906-907 | `homotopyEquiv_sphere_of_homologySphere` | same | T | XL | | todo | |
+| T.6 | X l.903-907 | `isIntegralHomologySphere4_of_eulerChar`, `homotopyEquiv_sphere_of_simplyConnected_of_eulerChar` | same | T | S | T.2-T.5 | done | |
+
+### Layer F (paper F)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | todo | owner `Lib/Gl2/`; `T = 0` only |
+| F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | todo | `end_web` is a theorem from the fields |
+| F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
+| F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
+| F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
+| F.6 | reflection, adjunctions, turns F l.1455-1546 | `CoherentDiskAlgebra.turn`, `.turn_ff` | same | D+F (C2) | XL | F.4, F.5 | todo | dg shadow only |
+| F.7 | Def `C(M;p)`, `A(S)` F l.313-376 | `FaceTheory` | same | D (C3) | XL | F.4-F.6 | todo | closed faces only |
+| F.8 | Theorem F:1.1(1)-(3) F l.237-266 | `FaceTheory.generate`, `Excision`, `Excision.glue` | same | F | XL | F.7 | todo | (2) band adjoints not recorded |
+| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.fromLasagna`, `.fromLasagna_torus`, `DerivedGluingTheory.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
+| F.10 | Lemma F:1.2 F l.726-860 | (inside C3 and C8) | | | XL | F.8, F.6 | todo | NO SEPARATE STATEMENT; used at X l.1997 for cut conventions |
+| F.11 | Theorem F:1.1(4) second paragraph F l.281-287 | `DerivedGluingTheory.invariance` | same | F | XL | F.9, F.10 | todo | not used by Main |
+| F.12 | lifts, orbit decomposition F l.922-996 | `FaceTheory.Link` (lifted links) | same | D | L | F.8 | todo | orbit decomposition not recorded |
+| F.13 | Prop F:3.1 F l.1614-1724 | (inside C4) | `Lib/Gluing/Sweep.lean` | | XL | F.4-F.6, F.2 | todo | NO SEPARATE STATEMENT |
+| F.14 | Lemma F:3.2 F l.1734-1780 | (inside C4) | same | | L | F.13 | todo | NO SEPARATE STATEMENT; matrix part is an S target |
+| F.15 | Prop F:3.5 affine part F l.2055-2086 | (inside C4) | same | | L | F.8-F.11, F.13 | todo | NO SEPARATE STATEMENT |
+| F.16 | Prop F:3.6 F l.2103-2171 | (inside C4) | same | | M-L | F.15 | todo | NO SEPARATE STATEMENT |
+| F.17 | Lemma F:4.1 F l.2245-2370 | (inside C4) | same | | L | F.2, F.8 | todo | NO SEPARATE STATEMENT |
+| F.18 | Lemma F:4.2 F l.2371-2392 | (inside C4) | same | | M | F.17 | todo | NO SEPARATE STATEMENT |
+| F.19 | Lemma F:4.3 F l.2418-2442 | `totalResidue`, `totalResidue_mul`, `dvd_of_totalResidue_eq_zero` | `Lib/Algebra/Toolkit.lean` | D+T | S-M | | todo | early target |
+| F.20 | Theorem F:4.4 F l.2456-2499 | `SweepTheory`, `.pole_bound`, `.leading`; `exists_sweepTheory` | `Lib/Gluing/Sweep.lean` | D+F | XL | F.8, F.12-F.19 | todo | trace identities and left/right comparison not recorded |
+| F.21 | Lemma F:5.1 F l.3001-3048 | `support_tensorProduct_subset` | same | T | S (full M-L) | | todo | simplest case only |
+| F.22 | Lemma F:5.2 F l.3052-3079 | (inside C4) | same | | M | F.20 | todo | NO SEPARATE STATEMENT |
+| F.23 | Section F:5.2 F l.3088-3112 | `SweepTheory.vacValue`, `.vacValue_class` | same | D+F | L | F.20 | todo | |
+| F.24 | Section F:5.3, Lemma F:5.3 F l.3113-3179 | `VacuumSewing.locEnd`, `PolygonModule.fin` | `Paper/Sewing.lean`, `Paper/Polygon.lean` | D | M-L | F.20 | todo | localizations are data |
+| F.25 | Lemmas F:5.4, F:5.6 F l.3235-3513 | (inside C8, torus band) | | | L | | todo | NO SEPARATE STATEMENT |
+| F.26 | F:6.1-F:6.9 F l.3562-4267 | none | | | L-XL | | todo | not needed for the headline |
+
+### Part I (X Sections 2-3)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| I.1 | bundle `O`, seams, slots X l.467-523 | `KnotBarSphere.cutY` | `Paper/Construction.lean` | D (C6) | L | | todo | geometry not formalized |
+| I.2 | Table 1 X l.580-609 | `seamEuler` | same | D | S | I.1 | done | |
+| I.3 | bars, matches, (2.2), Table 2 X l.610-656 | `barSeams`, `barTwistSum`, `barTwistSum_eq` | same | D+T | S | I.1, I.2 | done | geometric matches not formalized |
+| I.4 | polygon circuits, monodromy X l.658-715 | `matchMatrix`, `matchMatrix_two_one_sq`, `_one_two_sq`, `_one_cube`, `_zero_sq`; `KnotBarSphere.euler` | `Lib/Algebra/Trace.lean`, `Paper/Construction.lean` | T, F | S+M | I.3 | done (matrices), todo (`euler`) | |
+| I.5 | `X = W ∪ caps = O ∪_Y Z` X l.457-462, 711-715 | `KnotBarSphere.X`, `.o`, `.cap`, `.cap_pos`, `.cap_disjoint` | `Paper/Construction.lean` | D (C6) | M | I.1-I.4 | todo | |
+| I.6 | presentation (2.4)-(2.5) X l.732-745 | `KnotBarSphere.exterior_free` | same | F | M | I.1 | todo | owner `Topology/` |
+| I.7 | self-transport X l.746-760 | `KnotBarSphere.exterior_free` | same | F | M | I.3 | todo | owner `Topology/` |
+| I.8 | Lemma 2.1 X l.761-815 | `KnotBarSphere.exterior_free` | same | F | M | I.6, I.7 | todo | owner `Topology/` |
+| I.9 | Theorem 2.2 X l.816-856 | `KnotBarSphere.exterior_free` | same | F | M | I.8, I.2, I.4 | todo | owner `Topology/` |
+| I.10 | knot bar `H(K)`, (2.6) X l.857-888 | `BarGroups`, `normalClosure_eq_top_of_amalgam` | same | D+T | M | | todo | theorem is an S target |
+| I.11 | Proposition 2.3 X l.889-907 | `KnotBarSphere.simplyConnected`, `.euler`, `KnotBarSphere.homotopyEquiv_sphere` | same | F, T | M | I.9, I.10, T.6 | done (theorem), todo (fields) | |
+| I.12 | `D(n)`, `K(p)` X l.926-963 | `KnotBarSphere.bars` (parameters `p₁ p₂`) | same | D (C6) | M | | todo | knots not formalized |
+| I.13 | surgery description X l.964-978 | none | | | M | | todo | off path |
+| I.14 | Lemma 3.1 X l.991-1007 | none | | | S-M | | todo | off path; owner `Paper/Characters/` |
+| I.15 | passing to the double twist knot X l.1009-1027 | `MatchedPin.ρ`, `.tr_c`, `.tr_C` | `Paper/MatchedPin.lean` | D+F (C7) | M | I.12 | todo | owner `Paper/Characters/` |
+| I.16 | identities (3.2)-(3.4) X l.1040-1066 | `doubleTwistWord`, `trace_doubleTwistWord`, `doubleTwistWord_mul_sub`, `chebS`, `pow_eq_chebS` | `Lib/Algebra/Trace.lean` | T | S | | todo | early target |
+| I.17 | genus of the `D(n)` curve X l.1068-1078 | `doubleTwistCurve_rational_constant` | `Paper/MatchedPin.lean` | T | XL (external) | I.16 | todo | external: Macasieb-Petersen-van Luijk |
+| I.18 | `h` generically nonzero X l.1079-1101 | `MatchedPin.generic`, `.h_def`, `.H'_def` | same | F (C7) | XL | I.17 | todo | hyperbolic geometry input |
+| I.19 | varying the prime X l.1103-1116 | `DetectionSetup.p₁`, `.p₂`, `.prime₁`, `.prime₂`, `.distinct` | `Paper/Detection.lean` | D | M | I.16-I.18 | todo | |
+| I.20 | matching equations (3.6)-(3.7) X l.1117-1152 | `MatchingEquations`, `trace_commutator`, `trace_commutator_sub_two`, `PolygonMatched`, `MatchedPin.eqs`, `.matched`, `.Z_def` | `Lib/Algebra/Trace.lean`, `Paper/MatchedPin.lean` | D+T | S | | todo | early target |
+| I.21 | Proposition 3.2(1) X l.1153-1207 | `matchingJacobian`, `MatchedPin.dense`, `.jacobian`, `MatchedPin.exists_tangent` | `Paper/MatchedPin.lean` | F, T | M | I.15-I.20 | todo | `exists_tangent` is an S target |
+| I.22 | Proposition 3.2(2) X l.1208-1313 | `MatchedPin.rigid` | same | F (C7) | L | I.17, I.20, I.21 | todo | owners `Certificate/`, `Paper/Characters/` |
+| I.23 | Prop 3.2(3), Prop 3.3 X l.1164, 1327-1414 | none | | | L | | todo | off path except through I.24 |
+| I.24 | Proposition 3.4 X l.1456-1629 | `NarrowMarking`, `MatchedPin.marking` | same | D+F | L-XL | I.21-I.23 | todo | |
+
+### Part II (X Sections 4-6)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| II.1 | Claim 4.0 X l.1742-1816 | `AnnularTheory.Ann`, `.core`, `.cores_generate`, `.hom_h`, `.end_rank` | `Paper/Annular.lean` | D+F (C9) | M-L + XL | F.8, F.2, F.12, F.18 | todo | |
+| II.2 | formula (4.1) X l.1818-1832 | `AnnularTheory.surface`, `.fibre`, `.formula_4_1` | same | D+F | M + XL | II.1 | todo | only the bounds are typed |
+| II.3 | formula (4.2) X l.1836-1847 | `sqTrace`, `sqTrace_eq`, `sqTrace_smul`; `PolygonModule.fin_torus` | `Lib/Algebra/Trace.lean`, `Paper/Polygon.lean` | T, F | S + XL | II.2, F.20 | todo | algebra is an S target |
+| II.4 | Lemma 4.1 X l.1856-1961 | `AnnularTheory.seam`, `.fibrePow`, `.lemma_4_1` | `Paper/Annular.lean` | D+F | S-M + XL | II.2, II.3, F.17 | todo | cable seam clause not typed |
+| II.5 | cuts, words, `W^ini`, width X l.1984-2028 | `VacuumSewing.sweeps`, `.Wini`, `.toIni`, `.Wzero`, `.zeroIncl` | `Paper/Sewing.lean` | D (C8) | XL | F.9, F.10, F.20, F.24, I.24 | todo | NO FORMULA IN SOURCE |
+| II.6 | Theorem 5.A X l.2032-2253 | `VacuumSewing.thm_5A` | same | F | XL | II.5, F.20-F.24, I.22, I.24 | todo | |
+| II.7 | `W`, comparison X l.2254-2362 | `VacuumSewing.W`, `.zeroToW` | same | D | XL | II.6, F.24, F.25 | todo | NO FORMULA IN SOURCE |
+| II.8 | Theorem 5.B X l.2397-2691 | `VacuumSewing.torusBand`, `.line`, `.thm_5B_generate`, `.thm_5B_orthogonal` | same | D+F | XL | II.2-II.4, F.17, F.18, F.24, F.25 | todo | stacking and seam offsets not typed |
+| II.9 | charge groups X l.2692-2794 | `VacuumSewing.Charge` | same | D | S | II.8 | todo | carrier only |
+| II.10 | Proposition 5.1 X l.2719-2762 | `VacuumSewing.R`, `.pt`, `.locEnd`, `.seamAlg`, `.slotAlg`, `.seamToR`, `.slotToR`; `Excision` | same | D | L | II.8, II.9, F.25 | todo | graph tensor recorded as functors only |
+| II.11 | Proposition 5.2 X l.2795-2844 | none | | | S-M | | todo | off path |
+| II.12 | Proposition 5.3 X l.2851-3015 | none | | | XL | | todo | off path |
+| II.13 | `W^e`, Proposition 5.4 X l.3016-3082 | `VacuumSewing.We`, `.incl0`, `.proj0`, `.prop_5_4` | same | D+F | L | II.10, II.8 | todo | |
+| II.14 | Lemma 6.1(i) X l.3147-3193 | `VacuumSewing.We` (identified with `W^red`) | same | D | S | II.13 | todo | NO SEPARATE STATEMENT |
+| II.15 | `V(U)`, Lemma 6.2 X l.3194-3242 | `VacuumSewing.Wvert` | same | D | L-XL | F.8 | todo | NO SEPARATE STATEMENT |
+| II.16 | Lemma 6.3 X l.3244-3272 | `VacuumSewing.Wvert` | same | D | M-L | II.15 | todo | NO SEPARATE STATEMENT |
+| II.17 | Lemma 6.4 X l.3274-3375 | `VacuumSewing.Wvert` | same | D | L | II.8, II.15 | todo | NO SEPARATE STATEMENT |
+| II.18 | Proposition 6.5 X l.3376-3420 | `VacuumSewing.prop_6_5`, `.prop_6_5_qi` | same | D+F | L | II.14-II.17 | todo | |
+| II.19 | Lemma 6.6 X l.3464-3530 | `VacuumSewing.WvertA`, `.locMid`, `.lemma_6_6` | same | D+F | L-XL | II.6, II.18, F.21, F.23 | todo | |
+| II.20 | Lemma 6.7 X l.3549-3718 | `VacuumSewing.vert` | same | D | L | II.15, II.3 | todo | NO SEPARATE STATEMENT |
+| II.21 | `R, K, N`; Theorem 6.8 X l.3719-3788 | `VacuumSewing.Kmod`, `.N`, `.vert`, `.kO`, `.torusN`, `VacuumSewing.Wclv` | same | D | M | II.16, II.18-II.20 | todo | |
+
+### Part III (X Sections 7-10)
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| III.1 | see H table | | | | | | | |
+| III.2 | Proposition 7.2 X l.3934-4201 | `AnnularTheory.hom_h`, `.hom_delta`, `.end_rank` | `Paper/Annular.lean` | F (C9) | XL | II.1, F.2, F.8 | todo | owner `Paper/PlanarHom/`; spheres with 2-4 holes not typed |
+| III.3 | Proposition 7.3 X l.4202-4293 | `AnnularTheory.pure`, `.prop_7_3` | same | D+F | L-XL | III.2 | todo | |
+| III.4 | fiber functor, `Π` X l.4294-4398 | `AnnularTheory.Pi`, `.nu` | same | D | XL | III.2, III.3, F.13, F.16 | todo | points only; owner `Lib/ArcGroup/` |
+| III.5 | Lemma 7.4 X l.4399-4470 | `AnnularTheory.nu` | same | D | L | III.4 | todo | NO SEPARATE STATEMENT |
+| III.6 | Lemmas 7.5, 7.6 X l.4471-4635 | `AnnularTheory.iwahori` | same | D | M-L | F.2, F.17, III.2 | todo | NO SEPARATE STATEMENT |
+| III.7 | Proposition 7.7 X l.4641-4745 | `AnnularTheory.iwahori`, `.sigma` | same | D | XL | III.4-III.6 | todo | NO SEPARATE STATEMENT |
+| III.8 | Lemma 7.8 X l.4755-4794 | `AnnularTheory.weylConst`, `.lemma_7_8`, `weyl_conj_upper` | same | F, T | L | III.7, F.14 | todo | `weyl_conj_upper` is an S target |
+| III.9 | surjectivity and kernel of `ν` X l.4796-4826 | `AnnularTheory.nu_surjective`, `.thm_7_1_injective` | same | F | M-L | III.5, III.8, III.10 | todo | |
+| III.10 | Lemma 7.9 X l.4830-4913 | `AnnularTheory.arcCoh`, `.lemma_7_9` | same | D+F | XL | | todo | CARRIER UNSPECIFIED; owner `Lib/ArcGroup/` |
+| III.11 | Theorem 7.1 X l.3883-3901, 4915-4926 | `AnnularTheory.defect`, `.defectUnit`, `.thm_7_1_cofib`, `.defectAct`, `.thm_7_1_invariants`; `exists_annularTheory` | same | D+F, T | XL | III.2-III.10 | todo | |
+| III.12 | Prop 8.1, Lemma 8.2 X l.4971-5073 | `PolygonModule.annular` | `Paper/Polygon.lean` | D | L | III.11, II.20 | todo | NO SEPARATE STATEMENT |
+| III.13 | Proposition 8.3 X l.5155-5249 | `PolygonModule.layer` | same | D | XL | III.12, II.15 | todo | sketch in source |
+| III.14 | graph estimate (8.2), Cor 8.4 X l.5250-5405 | `PolygonModule.graph_estimate`, `.SH`, `.handleAlg`, `.classicalToHandle`, `.cor_8_4` | same | D+F | L-XL | III.13, I.21 | todo | bounds recorded as strictness |
+| III.15 | Theorem 8.5(1) X l.5454-5470 | `PolygonModule.slotJet`, `.jetToSlot`, `.thm_8_5_1` | same | D+F | L | III.11-III.14 | todo | |
+| III.16 | Theorem 8.5(2),(3) X l.5471-5721 | `PolygonModule.seamClassical`, `.seamAlgF`, `.classicalToSeam`, `.thm_8_5_3` | same | D+F | L-XL | III.15 | todo | |
+| III.17 | Lemma 9.1, Prop 9.2 X l.5762-5839 | `PolygonModule.sewingLayer`, `.prop_9_2` | same | D+F | L | III.2, III.3 | todo | |
+| III.18 | Proposition 9.3 X l.5840-6010 | `PolygonModule.Jlegs`, `.Rcab`, `.cabUnit`, `.prop_9_3` | same | D+F | L-XL | III.17, III.15 | todo | |
+| III.19 | Lemma 10.1 X l.6090-6177 | `PolygonModule.Af`, `.afDomain`, `.t`, `.t_nonconstant`; `PolygonModule.t_transcendental`, `.t_pow_linearIndependent` | same | D+F, T | L | I.21, I.20 | done (theorems), todo (fields) | |
+| III.20 | class `b`, Lemma 10.5 X l.6281-6355 | `PolygonModule.u`, `.prop_9_3` | same | D | M-L | III.18, II.3 | todo | NO SEPARATE STATEMENT |
+| III.21 | involution `u_j` (10.1) X l.6359-6379 | `PolygonModule.u`, `.u_sq` | same | D+F | S-M | III.20 | todo | |
+| III.22 | Theorem 10.6 first paragraph X l.6380-6453, 6498-6523 | `PolygonModule.thm_10_6_N`, `.thm_10_6_Nf`, `.scal`, `.thm_10_6_injective`, `.thm_10_6_degree`, `.thm_10_6_positive` | same | D+F | L | III.14, III.15, III.18-III.21, III.1 | todo | |
+
+### Part IV (X Sections 11-13) and end-game
+
+| Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| IV.1 | pasting at a page X l.6764-6839 | `PageEstimate.R3o`, `.omit3o`, `.kO3`, `.PageLabel`, `.nodeInt`, `.test` | `Paper/Page.lean` | D (C11) | L | II.10, II.21, III.17 | todo | |
+| IV.2 | Lemma 11.2 X l.6840-6870 | `PageEstimate.lemma_11_2` | same | F | M | IV.1 | todo | |
+| IV.3 | Lemma 11.3 X l.6904-6958 | `PageEstimate.lemma_11_3`, case `(0,0)` of `.two_intersection` | same | F | L | II.10, III.15, F.20 | todo | |
+| IV.4 | Lemma 11.4 X l.6970-7067 | `PageEstimate.crossing_stacks` | same | F | L | III.2, III.3, III.11 | todo | NO SEPARATE STATEMENT |
+| IV.5 | Lemma 11.5 X l.7075-7152 | `PageEstimate.two_intersection` | same | F | L | III.2, II.4 | todo | NO SEPARATE STATEMENT |
+| IV.6 | Section 11.5 X l.7153-7468 | `PageEstimate.two_intersection` | same | F | L-XL | IV.3-IV.5, F.17 | todo | framing table from figures |
+| IV.7 | Section 11.6 X l.7469-7586 | `PageEstimate.crossing_stacks`, `PageEstimate.test_hasRelativeBound` | same | F, T | L | IV.4, IV.6 | done (theorem), todo (field) | |
+| IV.8 | Theorem 11.1 X l.6741-6752 | `PageEstimate.thm_11_1` | same | T | S | IV.2, IV.7 | done | |
+| IV.9 | "Theorem 11.1_f" X l.7624-7632, 7962-7964 | `PageEstimate.R3f`, `.omit3f`, `.kO3f`, `.thm_11_1_f` | same | D+F | M | IV.8, III.15, F.24 | todo | needs writing in the source |
+| IV.10 | diagram (13.1) X l.7954-8038 | `PageEstimate.Fp`, `.lower`, `.upper`, `.diagram`, `.lower_strict`, `.omit3f_strict`, `.upper_strict` | same | D+F | L | III.16, III.15, III.1 | todo | commutativity on objects only |
+| IV.11 | sector decomposition X l.8039-8127 | `PageEstimate.uK`, `.uK_sq`, `.uK_kO`; A.5 | same | D+F | L | III.21, III.16 | todo | |
+| IV.12 | Theorem 13.1 X l.8132-8155 | `PageEstimate.thm_13_1`, `PageEstimate.scalFin_injective` | same | T | M | IV.9-IV.11, III.22, H.5, III.1 | todo (`thm_13_1`), done (`scalFin_injective`) | tests the interface; hand out early |
+| G.1 | equality of images X l.8156-8173 | `VacuumSewing.torus_width_zero`, `.torus_vacuum`, `.vert_torus`, `PolygonModule.fin_torus`; `VacuumSewing.toClv`, `.toClv_torusClass`, `DetectionSetup.toFin`, `.toFin_torusClass` | `Paper/Sewing.lean`, `Paper/Polygon.lean`, `Paper/Detection.lean` | F, T | L | II.6, II.13, II.14, II.21, III.22, F.9 | done (theorems), todo (fields) | twelve lines in the source |
+| G.2 | Theorem 1.2 X l.269-272, 8156-8180 | `DetectionSetup.torus_detection` | `Paper/Detection.lean` | T | S | G.1, IV.12, III.19, A.1, A.2 | done | |
+| G.3a | Theorem 1.1(1) X l.273-280 | `DerivedGluingTheory.torusPairs_linearIndependent`, `DetectionSetup.torusPairs_linearIndependent` | `Lib/Gluing/Theory.lean`, `Paper/Detection.lean` | T | S | G.2, F.9 | done | over the field `k`, not `ℚ` |
+| G.3b | Theorem 1.1(2), not diffeomorphic X l.281-293 | `LasagnaTheory.isEmpty_diffeo_of_linearIndependent`, `DetectionSetup.isEmpty_diffeo` | `Lib/Lasagna/Module.lean`, `Paper/Detection.lean` | T | S | G.3a, C5 | done | ordinary route |
+| G.3c | homeomorphic to `S⁴` X l.292-293 | none | | | | | | not needed: target is a homotopy equivalence |
+| G.4 | handles X l.297-300 | none | | | | F.26 | | not needed |
+| G.5 | embeddings X l.301-306 | none | | | | | | not needed |
+| MAIN | | `exists_exotic_sphere`, `smooth_poincare_dimension_four_false` | `Main.lean` | T | S | C3, C6-C11, I.11, G.3b | done | `Type` (universe 0) |
+
+## 4. Places where no faithful statement could be made
+
+1. **F.4-F.7, F.10 (coherent disk algebra, `C(M;p)`, Lemma F:1.2).** The statements are about
+   homotopy-coherent actions of an operad of three-balls on stable categories. F l.288-290: "In
+   this section we assume a coherent system of operations on three-balls, together with
+   reflection, adjunctions and a marking by ordinary fillings"; F l.997: Theorem F:1.1 is
+   "conditional on the disk data constructed next"; the construction (F l.1307-1546) is a
+   sketch. `CoherentDiskAlgebra` records a dg shadow only.
+2. **II.5, II.7 (`W^ini`, `G_-`, `W`).** No formula is displayed (X l.1984-2028, 2306-2313:
+   "Thus the action includes the comparisons needed on strings of arbitrary length"). These
+   complexes are data of `VacuumSewing`; Theorem 5.A is a field.
+3. **G.1.** X l.8162-8173. Theorem 6.8 is stated only as "vacuum-preserving" (X l.3742-3745);
+   "The vertical comparisons act away from the cap, and both they and the localization maps
+   preserve the units" (X l.8170-8171) is the whole argument that torus insertions are
+   preserved. The four fields `torus_width_zero`, `torus_vacuum`, `vert_torus`, `fin_torus` are
+   what that sentence must mean; none is a numbered statement in the source.
+4. **III.22.** "The cleaved description gives `N = P ⊗_{E_m} (Q_H ⊗_B R_c)`" (X l.6401) is
+   asserted where it is used. No field.
+5. **IV.9.** "Its estimate extends across first-jet inversion by restricting the localized test
+   module to the ordinary algebra before tensoring" (X l.7962-7964). Field, not theorem.
+6. **IV.6.** The shift table (X l.7449-7452) is derived from Figures 7 and 8 in prose
+   (X l.7289-7456), for example "The two rotations thus add to `-2π` in the oriented normal
+   bundle" (X l.7330-7332). Not transcribable from the text.
+7. **IV.10.** "Both composites apply the inclusion `S_H → R_H`, sew the b-slots to `B` and
+   insert the unit of `R_A`" (X l.7989-8001). Commutativity is recorded on objects only.
+8. **I.18.** The longitude trace of `K(p)` in the coordinates of the character curve is never
+   displayed ("The longitude trace is polynomial in the meridian and product traces",
+   X l.1100-1101). `h` is tied to a longitude element of the bar group (`BarGroups.long`).
+9. **I.22.** "External character" is defined in prose (X l.1147-1152) as squared traces of "all
+   words on its link exterior, companion exterior and free pair". `MatchedPin.rigid` uses all
+   words of `π₁ H`.
+10. **I.1, I.3, I.5, I.12.** "Seam", "slot", "bar", "match", "page", "pin" are defined in
+    running prose (X l.467-715). The geometry is not formalized; `KnotBarSphere` does not
+    characterize the manifold.
+11. **III.14, III.16.** The bounds "`(p, n)` terms have relative bound `n - p`"
+    (X l.5388-5405, 5471-5721) are recorded as strictness of the classical comparison.
+12. **III.4-III.11.** Missing infrastructure rather than vagueness: affine group schemes,
+    Tannakian reconstruction, rational cohomology. `arcCoh` is an unspecified carrier.
+
+## 5. Suggested first hand-outs
+
+1. H.2: `barTensor.d_sq` and `d_deg` (validates the bar signs), then H.1.
+2. III.1 with H.4: `yoneda_hasRelativeBound`, `barTensor_yoneda_quasiIso`,
+   `LeftModule.hasRelativeBound_of_strict`.
+3. H.5: `LeftModule.pair_injective_of_cofiber_bound`.
+4. IV.12: `PageEstimate.thm_13_1` from the fields (tests whether the interface of
+   `PolygonModule` and `PageEstimate` is strong enough).
+5. I.16, I.20, II.3: the seven trace identities in `Lib/Algebra/Trace.lean`.
+6. A.3-A.5, F.19: the toolkit lemmas in `Lib/Algebra/Toolkit.lean`.
+7. T.2-T.5 (owner `Lib/HomotopySphere/`).
+8. I.10: `normalClosure_eq_top_of_amalgam`; III.8: `weyl_conj_upper`; I.21:
+   `MatchedPin.exists_tangent`; F.2: `FunctorialGl2Theory.end_web`; F.21:
+   `support_tensorProduct_subset`.
+9. C1: `exists_functorialGl2Theory` (owner `Lib/Gl2/`).
+10. I.17: `doubleTwistCurve_rational_constant` (owner `Paper/Characters/`; decide whether to
+    cite or prove).

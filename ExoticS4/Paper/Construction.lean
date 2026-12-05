@@ -1,0 +1,116 @@
+/-
+Paper X, Part I, Section 2: the knot-bar spheres `X(K₀, K₁)`.
+-/
+module
+
+public import ExoticS4.Lib.Interfaces.HomotopySphere
+public import ExoticS4.Lib.Gluing.Theory
+public import ExoticS4.Lib.Algebra.Trace
+
+/-!
+# The knot-bar spheres (paper X, Section 2)
+
+`X = O ∪_Y Z = W ∪ (four caps T² × D²)` (X l.457-462, 711-715). `O` is a filled bundle of
+four-holed spheres over a pair of pants (l.467-523); `Y = ∂O` consists of eight Seifert seams
+meeting in eleven slot tori; `Z` consists of four bars on the seam pairs `03, 12, 45, 67` and
+four polygon caps (l.610-715).
+
+`KnotBarSphere` is the structure parameter for this geometry. Blueprint nodes I.1-I.12.
+
+**Interface warning.** The pieces `O`, the seams, slots, bars and knot exteriors are not
+formalized as manifolds; the structure records the closed manifold, the cut along `Y`, the four
+caps, the fundamental groups of the three handle bars with their marked circles, and the
+conclusions of Theorem 2.2 and Proposition 2.3. It therefore does not characterize
+`X(K₀, K₁)`. The group theory of Lemma 2.1, Theorem 2.2 and Proposition 2.3 is formalized in
+`ExoticS4/Topology/` by another agent; the fields `exterior_free`, `simplyConnected`, `euler`
+are where those results connect.
+-/
+
+@[expose] public section
+
+namespace ExoticS4
+
+open scoped Manifold ContDiff
+
+/-- Node I.2, Table 1 (X l.580-595): the relative Euler numbers `e_i` of the eight seams. -/
+def seamEuler : Fin 8 → ℤ := ![3, 1, 1, 1, 2, 1, 1, 2]
+
+/-- Node I.3 (X l.610-656): the seam pairs carrying the four bars `03, 12, 45, 67`. -/
+def barSeams : Fin 4 → Fin 8 × Fin 8 := ![(0, 3), (1, 2), (4, 5), (6, 7)]
+
+/-- Node I.3, Table 2 (X l.640-656): the sum of the two match twists on each bar. -/
+def barTwistSum : Fin 4 → ℤ := ![4, 2, 3, 3]
+
+/-- Nodes I.2/I.3 (blueprint 4.1 item 2): on each bar the twists add up to the sum of the
+Euler numbers of its two seams. -/
+theorem barTwistSum_eq (b : Fin 4) :
+    barTwistSum b = seamEuler (barSeams b).1 + seamEuler (barSeams b).2 := by
+  fin_cases b <;> rfl
+
+/-- **Node I.10** (X l.857-888, formula (2.6)): the fundamental groups of the three handle bars
+`S¹ × H` (index `0`: bar `03` with `H = H(K₀)`; `1`: bar `12` with `H = H(K₁)`; `2`: the
+product bar `45`, `H = Σ_{1,1} × I`), with their two self circles, external circle and, on a
+knot bar, the meridian `μ = a b` and longitude of the knot. -/
+structure BarGroups where
+  /-- `π₁ H` for the three handle bars. -/
+  H : Fin 3 → Type
+  [grp : ∀ i, Group (H i)]
+  /-- The first self circle (on seams `0`, `1`, `4`). -/
+  selfA : ∀ i, H i
+  /-- The second self circle (on seams `3`, `2`, `5`). -/
+  selfB : ∀ i, H i
+  /-- The external circle. -/
+  ext : ∀ i, H i
+  /-- The longitude of the knot (for `i = 0, 1`). -/
+  long : ∀ i, H i
+  long_comm : ∀ i, Commute (long i) (selfA i * selfB i)
+  /-- "The self circles normally generate `π₁ H`" (hypothesis of Theorem 2.2, X l.816-818). -/
+  normallyGenerated : ∀ i, Subgroup.normalClosure {selfA i, selfB i} = ⊤
+
+attribute [instance] BarGroups.grp
+
+/-- **Node I.10**, group theory (X l.880-888): in `F(a, b) *_{ab = μ} π₁ E(K)` the two free
+generators normally generate, because the meridian normally generates the knot group. -/
+theorem normalClosure_eq_top_of_amalgam {G P : Type} [Group G] [Group P] (μ : G)
+    (hμ : Subgroup.normalClosure {μ} = ⊤) (a b : P) (ψ : G →* P) (hab : a * b = ψ μ)
+    (hgen : Subgroup.closure ({a, b} ∪ Set.range ψ) = ⊤) :
+    Subgroup.normalClosure {a, b} = ⊤ := by
+  sorry
+
+/-- **The knot-bar sphere** `X(K(p₁), K(p₂))` (nodes I.1-I.12; X Section 2 and l.926-963).
+
+* `X`, `o`: the closed oriented smooth four-manifold (node I.5; X l.457-462, 711-715).
+* `cutY`: the cut along `Y = ∂O`, with `O = {f ≤ 0}` and `Z = {f ≥ 0}` (nodes I.1, I.5).
+* `cap j`: the cap `T² × D²` on polygon `j` (node I.4; X l.658-715), on the `Z` side.
+* `bars`: the bar groups (node I.10) for the knots `K(p₁)`, `K(p₂)` (node I.12; X l.926-963).
+* `exterior_free`: **Theorem 2.2** (nodes I.6-I.9; X l.816-856): `π₁` of the exterior `W` of
+  the caps is free of rank four (on the polygon meridians).
+* `simplyConnected`, `euler`: **Proposition 2.3** (node I.11; X l.889-907) and node I.4
+  (`χ(W) = χ(X) = 2`, X l.705-715). -/
+structure KnotBarSphere (p₁ p₂ : ℕ) where
+  /-- The closed four-manifold. -/
+  X : ClosedSmooth4
+  /-- Its orientation. -/
+  o : X.Orientation
+  /-- The cut along `Y`. -/
+  cutY : Cut X
+  /-- The four polygon caps. -/
+  cap : Fin 4 → TorusCap X
+  cap_pos : ∀ j p, 0 < cutY.f ((cap j).ι p)
+  cap_disjoint : ∀ i j, i ≠ j → Disjoint (Set.range (cap i).ι) (Set.range (cap j).ι)
+  /-- The groups of the three handle bars. -/
+  bars : BarGroups
+  exterior_free : ∀ w : ↥(⋃ j, (cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ,
+    Nonempty (FundamentalGroup ↥(⋃ j, (cap j).ι '' {p | ‖p.2‖ ≤ 1})ᶜ w ≃* FreeGroup (Fin 4))
+  simplyConnected : SimplyConnectedSpace X
+  euler : eulerChar4 X = 2
+
+attribute [instance] KnotBarSphere.simplyConnected
+
+/-- **Proposition 2.3** (node I.11; X l.889-907): the knot-bar sphere is homotopy equivalent to
+`S⁴`. -/
+theorem KnotBarSphere.homotopyEquiv_sphere {p₁ p₂ : ℕ} (K : KnotBarSphere p₁ p₂) :
+    Nonempty (ContinuousMap.HomotopyEquiv K.X S4) :=
+  homotopyEquiv_sphere_of_simplyConnected_of_eulerChar K.X K.euler
+
+end ExoticS4

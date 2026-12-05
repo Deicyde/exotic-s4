@@ -1,0 +1,136 @@
+/-
+Paper X, Section 4 and Part III, Section 7: fibre-parallel curves, the annular category and
+the arc group `PGL₂[[u]]`.
+-/
+module
+
+public import ExoticS4.Lib.Gluing.Sweep
+
+/-!
+# The annular category (paper X, Sections 4 and 7)
+
+`AnnularTheory k` is the structure parameter for the solid-torus (annular) link category of the
+derived theory and its comparison with graded representations of the arc group
+`J^g = GL₂[[u]]` (Theorem 7.1). Blueprint nodes II.1-II.4 and III.2-III.11.
+
+**Interface warnings.**
+* Affine group schemes, their representation categories, Tannakian reconstruction and rational
+  cohomology are not available; the groups `Π` and `J^g` are recorded through their groups of
+  `k`-points, and `arcCoh` (the rational cohomology of `PGL₂[[u]]`, Lemma 7.9) is a carrier
+  whose definition belongs to the construction of an instance.
+* The structure is not tied by types to a `DerivedGluingTheory`, because the latter only
+  records closed cutting faces; the tie is made in `exists_annularTheory`.
+-/
+
+@[expose] public section
+
+namespace ExoticS4
+
+open Matrix
+
+/-- **The annular theory** (nodes II.1-II.4, III.2-III.11). -/
+structure AnnularTheory (k : Type) [Field k] where
+  /-- The category of the solid torus, one colour, unlifted. -/
+  Ann : DGCat k
+  /-- The object `x^P` of parallel cores with signs `P` (`true` is the positive core `V`). -/
+  core : List Bool → Ann.Obj
+  /-- **Claim 4.0** (node II.1; X l.1742-1816): "parallel cores generate". -/
+  cores_generate : Ann.Generates (Set.range core)
+  /-- Claim 4.0 and **Proposition 7.2** (nodes II.1, III.2; X l.1742-1816, 3934-4201):
+  "Hom cohomology is in `h ≤ 0`, `δ ≥ 0`". -/
+  hom_h : ∀ P Q, (Ann.Hom (core P) (core Q)).CohHLE 0
+  hom_delta : ∀ P Q, (Ann.Hom (core P) (core Q)).CohGE 0
+  /-- Claim 4.0: "`H^{0,0}` has a basis of noncrossing matchings; the `(0,0)` category of
+  powers of `V = x^+` is the tensor-power subcategory of `Rep(GL₂)`" (X l.1786-1806). -/
+  end_rank : ∀ n : ℕ, Module.finrank k
+    ↥((Ann.Hom (core (List.replicate n true)) (core (List.replicate n true))).Hdeg 0 0) =
+      catalan n
+  /-- The category of fibre-parallel curves in `S¹ × U`, `U` connected with boundary and
+  `b₁(U) = g` (node II.2). -/
+  surface : ℕ → DGCat k
+  /-- Fibre-parallel curves. -/
+  fibre : ∀ g, List Bool → (surface g).Obj
+  /-- **Formula (4.1)** (node II.2; X l.1818-1832): `H^{0,0} Hom(A, B)` on `S¹ × U` is
+  `(O(GL₂^g) ⊗ Hom_k(A, B))^{GL₂}`, and "Hom in `h ≤ 0`, `q ≥ 0`". Only the bounds are typed.
+  Formula (4.2) (node II.3; X l.1836-1847), "the oppositely oriented torus pair `S¹ × γ` acts
+  as `t = tr(M) tr(M⁻¹)`", is `PolygonModule.fin_torus` together with `sqTrace_eq`. -/
+  formula_4_1 : ∀ g P Q, ((surface g).Hom (fibre g P) (fibre g Q)).CohHLE 0 ∧
+    ∀ q : ℤ, q < 0 → ((surface g).Hom (fibre g P) (fibre g Q)).Hdeg 0 q = ⊥
+  /-- The localized category of a product seam. -/
+  seam : DGCat k
+  /-- The vacuum of the seam. -/
+  seamVac : seam.Obj
+  /-- The `n`-th power of the fibre. -/
+  fibrePow : ℕ → seam.Obj
+  /-- **Lemma 4.1** (node II.4; X l.1856-1961): "After localizing free-leg traces at the pin:
+  in a product seam ... every even power of the fibre is a `(0,0)` summand of a sum of
+  vacua". -/
+  lemma_4_1 : ∀ n, (seam.coyoneda (fibrePow (2 * n))).InLocalizing {seamVac}
+  /-- The shifted irreducible ("pure") labels, indexed by highest weight and determinant twist
+  (node III.3). -/
+  pure : ℕ × ℤ → Ann.Obj
+  /-- **Proposition 7.3** (node III.3; X l.4202-4293): "Shifted irreducible labels are the
+  simples of a bounded finite-length heart for `δ`". -/
+  prop_7_3 : ∀ a b, (Ann.Hom (pure a) (pure b)).CohGE 0 ∧
+    Module.finrank k ↥((Ann.Hom (pure a) (pure b)).Hδ 0) = if a = b then 1 else 0
+  /-- The `k`-points of the Tannakian group `Π = GL₂ ⋉ U` of the heart (node III.4;
+  X l.4294-4398; external: Deligne-Milne, Theorem 2.11). -/
+  Pi : Type
+  [piGroup : Group Pi]
+  /-- The moving-wire homomorphism `ν : Π → GL₂[[u]]` (node III.4; X l.4363-4398). Lemma 7.4
+  (node III.5; X l.4399-4470) says `ν^* : Ad^* → O(U)₂` is an isomorphism. -/
+  nu : Pi →* GL (Fin 2) (PowerSeries k)
+  /-- The Iwahori-type subgroup `I^g`, the preimage of the Borel, reconstructed from the
+  radial-strand category (nodes III.6, III.7; Lemmas 7.5, 7.6, Proposition 7.7,
+  X l.4471-4745). -/
+  iwahori : Subgroup Pi
+  /-- The automorphism `σ` of `I` from the two placements (Proposition 7.7). -/
+  sigma : iwahori →* iwahori
+  /-- The constant of the affine Weyl element. -/
+  weylConst : kˣ
+  /-- **Lemma 7.8** (node III.8; X l.4755-4794): `ν(σ(x)) = w_c ν(x) w_c⁻¹` with
+  `w_c = [[0, 1], [c u, 0]]`. -/
+  lemma_7_8 : ∀ x : iwahori,
+    (!![0, 1; PowerSeries.C (weylConst : k) * PowerSeries.X, 0] :
+        Matrix (Fin 2) (Fin 2) (PowerSeries k)) * (nu x).val =
+      (nu (sigma x)).val * !![0, 1; PowerSeries.C (weylConst : k) * PowerSeries.X, 0]
+  /-- Node III.9 (X l.4796-4808): `ν` is surjective at each jet order. -/
+  nu_surjective : ∀ (N : ℕ) (g : GL (Fin 2) (PowerSeries k)), ∃ x : Pi, ∀ i j,
+    PowerSeries.trunc N ((nu x).val i j) = PowerSeries.trunc N (g.val i j)
+  /-- The rational cohomology `H^i(PGL₂[[u]], k)` (carrier; node III.10). -/
+  arcCoh : ℕ → Type
+  /-- **Lemma 7.9** (node III.10; X l.4830-4913): `H^*(PGL₂[[u]], k) = k`; degrees `1` to `4`
+  are used. -/
+  lemma_7_9 : ∀ i, 1 ≤ i → i ≤ 4 → Subsingleton (arcCoh i)
+  /-- **Theorem 7.1** (node III.11; X l.3883-3901, 4809-4826, 4915-4926): the heart is
+  `Rep_gr(J^g)`, `J^g = GL₂[[u]]`; on points, `ν` is injective. -/
+  thm_7_1_injective : Function.Injective nu
+  /-- The defect `D = R(1)` of the derived comparison `L : D^b Rep_gr J → B`. -/
+  defect : GComplex k
+  /-- The unit `1 → D`. -/
+  defectUnit : GComplex.Hom (GComplex.unit k) defect
+  /-- Theorem 7.1: "`cofib(1 → D)` in `δ ≥ 2`". -/
+  thm_7_1_cofib : (GComplex.cone defectUnit).CohGE 2
+  /-- The action of the arc group on the cohomology of the defect. -/
+  defectAct : GL (Fin 2) (PowerSeries k) →* (defect.H ≃ₗ[k] defect.H)
+  /-- Theorem 7.1: "`(H²_δ D)^J = 0`". -/
+  thm_7_1_invariants : ∀ x ∈ defect.Hδ 2, (∀ g, defectAct g x = x) → x = 0
+
+attribute [instance] AnnularTheory.piGroup
+
+/-- **Construct node C9** (paper X, Sections 4 and 7): the annular theory of a derived gluing
+theory exists. -/
+theorem exists_annularTheory {k : Type} [Field k] [CharZero k] (_G : DerivedGluingTheory k) :
+    Nonempty (AnnularTheory k) := by
+  sorry
+
+/-- Node III.8/III.9, matrix part (blueprint 4.1 item 8; X l.4755-4808): the affine Weyl element
+conjugates the upper root group `1 + a uʲ E₁₂` to the lower root group `1 + c a u^{j+1} E₂₁`. -/
+theorem weyl_conj_upper {k : Type} [Field k] (c a : k) (j : ℕ) :
+    (!![0, 1; PowerSeries.C c * PowerSeries.X, 0] : Matrix (Fin 2) (Fin 2) (PowerSeries k)) *
+        !![1, PowerSeries.C a * PowerSeries.X ^ j; 0, 1] =
+      !![1, 0; PowerSeries.C (c * a) * PowerSeries.X ^ (j + 1), 1] *
+        !![0, 1; PowerSeries.C c * PowerSeries.X, 0] := by
+  sorry
+
+end ExoticS4
