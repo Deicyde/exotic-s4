@@ -280,6 +280,7 @@ import ExoticS4.Lib.Strict.BarRightAction
 import ExoticS4.Lib.Strict.BarRightUnit
 import ExoticS4.Lib.Strict.BarUnit
 import ExoticS4.Lib.Strict.Bimodule
+import ExoticS4.Lib.Strict.BimoduleTwist
 import ExoticS4.Lib.Strict.Cofree
 import ExoticS4.Lib.Strict.DotAlgebra
 import ExoticS4.Lib.Strict.Generators
@@ -292,6 +293,9 @@ import ExoticS4.Lib.Strict.TorusBandBarAcceptance
 import ExoticS4.Lib.Strict.TorusBandObstruction
 import ExoticS4.Lib.Strict.Totalization
 import ExoticS4.Lib.Strict.TowerCohomology
+import ExoticS4.Lib.Strict.TraceFubini
+import ExoticS4.Lib.Strict.TraceInternal
+import ExoticS4.Lib.Strict.TraceModules
 import ExoticS4.Lib.Strict.Unipotent
 import ExoticS4.Lib.Topology.Manifold4
 import ExoticS4.Lib.Topology.TorusBallCompression
