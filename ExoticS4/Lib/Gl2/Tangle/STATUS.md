@@ -13,6 +13,44 @@ round trips. Both R2 alignments have explicit events. The parallel case has an e
 matching-side round trip and a bigon-side homotopy, both extended through exteriors. R3
 events and complete Carter–Saito certificates remain open.
 
+## MM1–MM5 Type I cancellations (worker mmA)
+
+The numbering is Bar-Natan Section 8.3, [Figure 11](https://arxiv.org/pdf/math/0410495#page=34):
+MM1 creates/removes R1, MM2 removes/creates R1, MM3 creates/removes R2, MM4 removes/creates
+R2, and MM5 performs R3 and its inverse. These clips have no Morse events. Conventions
+are the frozen endpoints in `blueprint/blueprint-movies.md`, F l.1272–1283.
+
+| File | Proved in the presented shaded model | Still open |
+|---|---|---|
+| `Movie/MM1.lean` | Both signed actual clips equal their stationary clips exactly; identity local reductions; constant-false coefficient `+1`; locality in every exterior. | Full local Hom certificate and geometric oriented variants. |
+| `Movie/MM2.lean` | Both signed actual curl-side clips are homotopic to positive identity using #177's explicit contractions; actual cancellation reductions and reduced coefficient `+1`; locality. | Full local Hom certificate and geometric oriented variants. |
+| `Movie/MM3.lean` | Both antiparallel and parallel matching-side clips equal identity exactly; local reduction, coefficient `+1`/nonzero, and locality. | Full local Hom certificate, ETW dictionary and geometric variants. |
+| `Movie/MM4.lean` | Antiparallel #190 maps are identified with #194's equivalence; parallel #207 maps use #216's contraction. Both actual bigon-side homotopies, reductions, reduced coefficient `+1`/nonzero and locality are proved. | Full local Hom certificate, ETW dictionary and geometric variants. |
+| `Movie/MM5.lean` | Both uniform-sign braid words have explicit R3/inverse clips and stationary clips as formal movies. | No evaluator is constructed. #184 deloops each individual cube but does not supply R3 maps between words. Await k4r3/rmaps; mixed signs, geometric variants and the full certificate remain open. |
+
+Parallel MM3/MM4 now use the actual shared `ReidemeisterEvent` constructors and
+named maps merged in #207. The former unevaluated parallel-event family is removed.
+MM5 still has no supplied evaluator: #243 proves the second positive Gaussian pivot,
+but actual R3 maps between braid words remain unconstructed. No map is chosen from
+the admitted R3 existence theorem.
+
+`Movie/Cancellation.lean` reuses the shared `SingleHom.lean` equality lemma and checks
+the actual `R`-valued diagonal entry. For the cancelled MM2/MM4 clips it uses the explicit
+homotopy equivalences, not an existence witness. Both the round-trip and stationary
+MM2/MM4 clips test to coefficient `1` after the same cancellation. The round-trip
+coefficient is proved
+nonzero when `R` is nontrivial. `CrossinglessCertificateTarget` and each MM1–MM4
+`CertificateTarget` explicitly state the **unconstructed** `k`-valued `SimpleLocalHom`
+with identity generator: its spanning bound and scalar functional have not been supplied.
+Thus these rows remain partial even though the displayed Type I comparisons are proved.
+The normal-form work in #191 is a possible route, not an assumption used by these proofs.
+
+There are no new sorries, axioms, or assumptions in the proved comparisons. The ETW
+simple-resolution normalization dictionary, geometric blue-orientation/framing templates,
+and all required placements remain separate. Bar-Natan's general Section 8.3 result is
+up to sign; these particular named shaded round trips are checked against **positive**
+identity. No discrepancy with F l.1272–1283 or Bar-Natan's Type I argument was found.
+
 ## MM6–MM10 dependency audit (worker mmB)
 
 These rows remain **blocked**, not certified. The numbering is Bar-Natan's Section 8.3,
@@ -138,7 +176,8 @@ bigon resolutions and both RII complexes are now checked in `Reidemeister/Resolu
 explicit chain maps and contracting homotopies in `Two.lean`, with no `sorry` in either
 equivalence.
 
-The 15 concrete movie comparisons and general cobordism functoriality remain unstated.
+The complete 15-move certificate family and general cobordism functoriality remain open;
+the MM1–MM5 section above records the proved Type I fragments and their remaining targets.
 The algebraic sweep-around target and its remaining geometric inputs are recorded below.
 The diagram evaluator, Morse maps and four R1 chain maps now exist. **R2 forward and inverse
 maps are available** as `antiparallelEquiv.hom` / `.inv` and `parallelEquiv.hom` / `.inv`.
