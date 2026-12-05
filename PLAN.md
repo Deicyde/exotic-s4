@@ -582,3 +582,5 @@ together: `Af` is a domain containing a non-constant element and injects into `H
 | ID | Scope | Status | Dependencies and remaining work |
 |---|---|---|---|
 | GM.2l | F l.587–598: construct controlled ambient Morse lifts | done (gm2: compact boundaryless source) | `Movie/{AmbientLift,MorseRealization}.lean`; any positive ambient Lipschitz budget, compact support in prescribed open region, original height Morse on protected exterior; combines with #199 for actual embeddings and bands. Boundary strata, distinct critical values, projection strata and event/slab classification remain open |
+
+| GM.2b | F l.587–598, 698–713: compact carrier/cut-piece Morse adapters | done (gm2: relative continuation adapter) | `Movie/{AmbientLift,CutMorse}.lean`: supported lifts on locally compact sources; actual punctured framed carriers admit ambient Morse perturbations with finite critical sets, using their regular continuation and a height already Morse on the protected exterior. No cap or new framing; half-space atlas, distinct heights, projection strata, events/slabs and adapted movies remain open. See `blueprint/notes-gm2-cut-morse.md` |
