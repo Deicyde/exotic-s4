@@ -75,6 +75,12 @@ are added here.
 | `ExoticS4/Paper/Handles/` | sec8 | relative graph, page and sewing bounds; audit `blueprint/sec8-9.md` |
 | everything else under `Lib/`, `Paper/`, `Main.lean` | skeleton | |
 
+## CI infrastructure
+
+| Task | Owner | Status | Scope |
+|---|---|---|---|
+| Environment lint and dependency cache | ci-lint | done (ci-lint) | [PR #103](https://github.com/kim-em/exotic-s4/pull/103): `lake lint`, explicit lint baseline, exact toolchain/manifest package cache; CI validation and step timings in the PR body |
+
 ## 2. Structure parameters still to be constructed
 
 - done (endgame, PR #109): Astra Section 3 A/C — C3 scope reduction and a proved arbitrary-ball torus compression endpoint. No endpoint instance is asserted; `Main` retains the lasagna route.
