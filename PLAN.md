@@ -260,6 +260,15 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 | K.4.tools.hom.base | single-term Hom certificates after cancellation | `Cx.singleSimpleLocalHom` (planned) | `Lib/Gl2/Tangle/Movie/SingleHom.lean` | D+T | M | K.4.cert.core | partial (mmtools, #227) | proved single-term certificate constructor, unique scalar, cancellation comparison and free rank-one example with finrank one; actual foam lattice bound remains open |
 | K.4.cert.core | formal movie evaluation and the algebraic local-certificate implication | `Movie.map`, `inContext_homotopic`, `Cx.SimpleLocalHom`, `Cx.LocalHomReduction.ofHEquivs`, `compare_one`, `movie_comparison_in_context` | `Lib/Gl2/Tangle/Movie/{Basic,Certificate}.lean` | D+T | M | K.4.D.syntax, K.4.D.Morse | done | k4d; no sorry; `Event` and its matrices are explicit parameters, no concrete Reidemeister instance or MM claim |
 
+### Shared movie tools (owner mmtools)
+
+| Id | Tool | File | Status | Scope |
+|---|---|---|---|---|
+| K.4.tools.placement | composed, bent and overlapping presented placements | `Lib/Gl2/Tangle/Movie/Placement.lean` | partial (mmtools, #222) | proved context functor laws, closure exteriors, endpoint transport, disjoint naturality and placed antiparallel R2 example; common bent/overlap MM endpoints and geometric isotopy remain open |
+| K.4.tools.hom | concrete local Hom simplicity | `Lib/Gl2/Tangle/Movie/` | in-progress (mmtools) | reduced-model bound and examples; no rank-one assumption disguised as a proof |
+| K.4.tools.coefficient | coefficient-one computations | `Lib/Gl2/Tangle/Movie/` | in-progress (mmtools) | explicit coefficient functional and small examples |
+| K.4.tools.normalization | ETW comparison audit | `Lib/Gl2/Tangle/STATUS.md` | in-progress (mmtools) | determine whether shaded maps carry ETW normalization |
+
 ### Geometric movies (owner geomovies)
 
 | Id | Label | Lean name | File | Kind | Size | Deps | Status | Notes |
