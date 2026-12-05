@@ -898,6 +898,29 @@ variants remain open. The existing `reidemeisterThree` scaffold is untouched.
 No ETW normalization comparison was attempted. No discrepancy was found in F
 lines 1272–1283.
 
+## Negative R3 Gaussian cancellation (K.4.R3.cancel.negative)
+
+`Reidemeister/ThreeNegativeCancellation.lean` applies the named negative
+pivots from #267 using #258's indexed Gaussian API. It cancels `100 →
+101[true]` and then `101[false] → 111` on each negative braid word.
+The second entry is unchanged by the first Schur correction because the first
+source and second target differ by two homological degrees.
+
+`negativeReductionEquiv leftWord` contains both explicit chain maps and both
+inverse homotopies from the original negative cube to `negativeReducedComplex
+leftWord`. The reductions have seven and five summands, respectively, and
+`negativeOnceReduced_d` / `negativeReducedComplex_d` retain both actual signed
+Schur formulas. Five index/object transport lemmas in `ThreeCancellation.lean`
+are now public for this reuse; their statements and proofs are unchanged.
+
+The negative five-term complexes are not yet identified across braid words.
+That comparison, the positive comparison, actual R3 forward/inverse movie
+events, surviving movie coefficients, mixed-sign/rotated/reflected/bent variants
+and the full geometric orientation templates remain open. The existing R3
+existence scaffold in `Three.lean` remains admitted and is not used here. No
+ETW normalization comparison is attempted. No discrepancy was found in F
+lines 1272–1283.
+
 ## Bent endpoints and computed Hom reductions (mmtools)
 
 `Movie/Bent.lean` fixes both `Unit ↪ Bool` turnback embeddings. Its four-arc
