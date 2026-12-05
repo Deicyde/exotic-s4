@@ -3,6 +3,7 @@ import ExoticS4.Paper.Characters.DoubleTwist
 import ExoticS4.Paper.Characters.Matching
 import ExoticS4.Paper.Characters.Marking
 import ExoticS4.Paper.Characters.External
+import ExoticS4.Paper.Characters.GenericOpen
 
 /-!
 # Section 3 of the paper: knot parameters and simultaneous characters
@@ -18,6 +19,8 @@ import ExoticS4.Paper.Characters.External
   in the proof of Proposition 3.4.
 * `ExoticS4.Paper.Characters.External`: the external inputs of Section 3 (Macasieb–Petersen–van
   Luijk, elliptic surfaces, Lang–Weil, Dickson, Steinberg), stated with proof `sorry`.
+* `ExoticS4.Paper.Characters.Generic`, `GenericOpen`: the quartic invariants for generic
+  parameters; the degree-36 condition holds on a nonempty Zariski open set of parameters.
 
 The numerical certificate of Proposition 3.2 is in `ExoticS4.Certificate.Main`.
 -/

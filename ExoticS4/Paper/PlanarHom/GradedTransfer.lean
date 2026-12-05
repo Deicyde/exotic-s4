@@ -66,6 +66,9 @@ theorem exists_homogeneous_primitive {A : GComplex k} {h q : ℤ} {x : A.V} (hx 
     (c : A.V) (hc : A.d c = x) : ∃ c' ∈ A.deg (h - 1) q, A.d c' = x := by
   refine ⟨A.proj (h - 1, q) c, A.proj_mem (h - 1, q) c, ?_⟩
   rw [A.d_proj, hc, sub_add_cancel, A.proj_of_mem (h, q) hx]
+  rw [A.d_proj, hc]
+  exact (congrArg (fun r : ℤ => A.proj (r, q) x) (sub_add_cancel h 1)).trans
+    (A.proj_of_mem (h, q) hx)
 
 /-- A quasi-isomorphism is surjective on each `H^{h,q}`. -/
 theorem Hom.QuasiIso.exists_mem_Hdeg {A B : GComplex k} {φ : Hom A B} (hφ : φ.QuasiIso)
@@ -95,6 +98,10 @@ theorem Hom.QuasiIso.exists_mem_Hdeg {A B : GComplex k} {φ : Hom A B} (hφ : φ
   have e1 := LinearMap.congr_fun (φ.proj_comm (h, q)) a
   simp only [LinearMap.comp_apply] at e1
   rw [B.d_proj, hc, sub_add_cancel, map_sub, B.proj_of_mem (h, q) hdeg, e1]
+  rw [B.d_proj, hc]
+  have e2 : B.proj (h - 1 + 1, q) (φ.f a - b) = B.proj (h, q) (φ.f a - b) :=
+    congrArg (fun r : ℤ => B.proj (r, q) (φ.f a - b)) (sub_add_cancel h 1)
+  exact e2.trans (by rw [map_sub, B.proj_of_mem (h, q) hdeg, e1])
 
 /-- **A quasi-isomorphism is a bijection on each `H^{h,q}`.** -/
 noncomputable def Hom.QuasiIso.hdegEquiv {A B : GComplex k} {φ : Hom A B} (hφ : φ.QuasiIso)
