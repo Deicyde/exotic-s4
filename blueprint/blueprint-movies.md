@@ -354,6 +354,36 @@ module alone supplies no smooth circle-parametrization theorem. In parallel owne
 remaining geometric targets retain their explicit PLAN.md ownership. Do not mark K.12,
 C5a or `exists_derivedGluingTheory` complete from these scaffolds.
 
+### GM.0 global continuation and tubular converse
+
+`Movie/Continuation.lean` proves that the existing `IsFramedSurface S hole` is
+exactly a closed carrier with a covering `RegularContinuation`: one open ambient
+neighbourhood on which the unchanged defining map is smooth and regular, and
+whose zero sheet outside the original holes is precisely the carrier. The uncut
+sheet has one global smooth embedded atlas, the original normal framing, and the
+tangent-kernel equation across all old input boundaries. `carrierHomeomorph`
+identifies the original carrier, with its original topology, with the punctured
+sheet. This is **not** a half-space atlas on that punctured sheet.
+
+`Movie/TubeGerm.lean` constructs an actual global defining map from framed tubular
+coordinates, proves its exact zero set, smoothness and rank two, and cuts by
+arbitrary holes when the resulting carrier is closed. `FramedTube.toFilling`
+constructs an actual filling when the full constructed normal map and carrier
+have the specified product collar germs and end condition; the original input
+charts, links and dependent labels are retained. `TubeExistence.lean` combines
+supplied zero-section-preserving smooth normal-bundle coordinates with TauCeti's
+boundaryless tubular theorem to obtain product tubes. It does not prove relative
+extension through an arbitrary surface boundary or equality of the resulting
+normal differential with an independently prescribed linear normal framing.
+
+`Movie/SurfaceOrientation.lean` gives the unique pointwise tangent orientation
+whose tangent-first short exact sequence recovers the ambient orientation with
+the standard ordered normal coordinates. Local constancy as a manifold orientation
+is still unproved. To finish GM.0 one must assemble the local radial collars as
+compatible half-space charts on the **original punctured carrier**, prove its
+boundary and induced orientation comparisons, and construct tubular coordinates
+relative to the full specified collar germs for arbitrary collared embeddings.
+No new sorry is introduced by these modules; GM.0 and K.12 remain incomplete.
 ### 6.2 Actual filling motion and disc-placement adapters (GM.6a/GM.5b)
 
 `Motion.lean` constructs the actual transported filling, retaining links, dependent
