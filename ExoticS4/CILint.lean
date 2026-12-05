@@ -10,6 +10,7 @@ import ExoticS4.Lib.Algebra.Toolkit
 import ExoticS4.Lib.Algebra.Trace
 import ExoticS4.Lib.Annular.ArcChains
 import ExoticS4.Lib.Annular.Normalization
+import ExoticS4.Lib.Annular.RelativeChains
 import ExoticS4.Lib.ArcGroup.Basic
 import ExoticS4.Lib.ArcGroup.Cobracket
 import ExoticS4.Lib.ArcGroup.CobracketCocycle
@@ -106,6 +107,7 @@ import ExoticS4.Lib.Homological.DGCat.ChangeOfRings
 import ExoticS4.Lib.Homological.DGCat.Yoneda
 import ExoticS4.Lib.Homological.Filtration
 import ExoticS4.Lib.Homological.GComplex
+import ExoticS4.Lib.Homological.GComplexTransport
 import ExoticS4.Lib.Homological.Hochschild.BalancedInsertion
 import ExoticS4.Lib.Homological.Hochschild.Boundary
 import ExoticS4.Lib.Homological.Hochschild.Chains
@@ -115,6 +117,9 @@ import ExoticS4.Lib.Homological.Hochschild.Differential
 import ExoticS4.Lib.Homological.Hochschild.Evaluation
 import ExoticS4.Lib.Homological.Hochschild.Grading
 import ExoticS4.Lib.Homological.Hochschild.Identities
+import ExoticS4.Lib.Homological.Hochschild.Normalization
+import ExoticS4.Lib.Homological.Hochschild.RelativeComplex
+import ExoticS4.Lib.Homological.Hochschild.Unreduced
 import ExoticS4.Lib.Homological.Hochschild.Words
 import ExoticS4.Lib.Homological.RelativeBound
 import ExoticS4.Lib.Homological.Subcomplex
