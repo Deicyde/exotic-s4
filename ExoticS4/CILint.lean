@@ -20,10 +20,13 @@ import ExoticS4.Lib.ArcGroup.CurrentLaplacian
 import ExoticS4.Lib.ArcGroup.Jg
 import ExoticS4.Lib.ArcGroup.Laplacian
 import ExoticS4.Lib.ArcGroup.LaplacianOperators
+import ExoticS4.Lib.ArcGroup.Reduction.Fixed
 import ExoticS4.Lib.ArcGroup.Reduction.Hochschild
+import ExoticS4.Lib.ArcGroup.Reduction.Homogeneous
 import ExoticS4.Lib.ArcGroup.Reduction.Induced
 import ExoticS4.Lib.ArcGroup.Reduction.Injective
 import ExoticS4.Lib.ArcGroup.Reduction.LinearlyReductive
+import ExoticS4.Lib.ArcGroup.Reduction.Shapiro
 import ExoticS4.Lib.ArcGroup.RelativeVanishing
 import ExoticS4.Lib.ArcGroup.Sl2Casimir
 import ExoticS4.Lib.ArcGroup.Unipotent.ArcKernelJets
@@ -265,7 +268,10 @@ import ExoticS4.Lib.Lasagna.Torus
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.Contracts
+import ExoticS4.Lib.Movie.EmbeddedHeight
+import ExoticS4.Lib.Movie.EmbeddedPerturbation
 import ExoticS4.Lib.Movie.FramedDiagram
+import ExoticS4.Lib.Movie.FramedPerturbation
 import ExoticS4.Lib.Movie.FramedVocabulary
 import ExoticS4.Lib.Movie.Geometric
 import ExoticS4.Lib.Movie.GermTransport
@@ -280,6 +286,7 @@ import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SurfaceCharts
+import ExoticS4.Lib.Movie.ValueCrossings
 import ExoticS4.Lib.Strict.BarCompose
 import ExoticS4.Lib.Strict.BarComposeMap
 import ExoticS4.Lib.Strict.BarEndpoint
