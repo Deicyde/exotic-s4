@@ -1,0 +1,50 @@
+/-
+Coefficient tests for crossingless movie cancellations (F l.1272–1283).
+-/
+module
+
+public import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
+public import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
+
+/-!
+# Matrix coefficients of crossingless clips
+
+A named admissible state tests the scalar of an exact cancellation. This is an
+`R`-valued matrix entry, not a construction of `SimpleLocalHom` over `k`.
+The missing graded foam normal form must still supply that Hom bound.
+-/
+
+@[expose] public noncomputable section
+namespace ExoticS4.Gl2.Tangle
+open CategoryTheory
+set_option backward.isDefEq.respectTransparency false
+
+namespace Cx
+variable {A : Type*} [Category A] [Preadditive A]
+
+/-- Homotopy between maps of one-term complexes is equality. -/
+theorem single_homotopic_eq {X Y : A} {n : ℤ}
+    {φ ψ : single X n ⟶ single Y n} (h : Homotopic φ ψ) : φ = ψ := by
+  exact h.elim fun H => hom_ext (by
+    simpa only [show (single X n).d = 0 from rfl,
+      show (single Y n).d = 0 from rfl, Limits.zero_comp, Limits.comp_zero,
+      zero_add, add_zero] using H.eq)
+
+end Cx
+
+namespace FoamCat
+variable {R : Type*} [CommRing R] {P : Pigments R} {k : Type*} [CommRing k]
+  [Algebra k R] [Invertible (2 : R)] {C : Type}
+
+/-- The diagonal entry on a specified colouring of the one-term diagram. -/
+def singleCoefficient (X : FoamCat P k C) (σ : X.E → Bool)
+    (φ : Cx.single X 0 ⟶ Cx.single X 0) : R := (φ.f () ()).val σ σ
+
+/-- On an admissible state, the identity coefficient is exactly positive one. -/
+theorem singleCoefficient_id (X : FoamCat P k C) (σ : X.E → Bool)
+    (hσ : X.web.Adm σ) : singleCoefficient X σ (𝟙 _) = 1 := by
+  simpa only [singleCoefficient, Cx.id_f, Cx.single, Mat_.id_apply_self, id_val] using
+    (X.web.proj_apply_self (R := R) σ).trans (Web.chi_pos hσ)
+
+end FoamCat
+end ExoticS4.Gl2.Tangle
