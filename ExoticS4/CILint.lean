@@ -328,6 +328,7 @@ import ExoticS4.Paper.Manifold.BundleRelations
 import ExoticS4.Paper.Manifold.Core
 import ExoticS4.Paper.Manifold.Corner
 import ExoticS4.Paper.Manifold.CornerLoops
+import ExoticS4.Paper.Manifold.CornerMeridian
 import ExoticS4.Paper.Manifold.FiberMeridians
 import ExoticS4.Paper.Manifold.KnotBarPiece
 import ExoticS4.Paper.Manifold.Monomial
