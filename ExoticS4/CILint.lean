@@ -280,6 +280,7 @@ import ExoticS4.Lib.Strict.Cofree
 import ExoticS4.Lib.Strict.DotAlgebra
 import ExoticS4.Lib.Strict.Generators
 import ExoticS4.Lib.Strict.Hochschild
+import ExoticS4.Lib.Strict.LowerWidth
 import ExoticS4.Lib.Strict.NatTrans
 import ExoticS4.Lib.Strict.QGraded
 import ExoticS4.Lib.Strict.TorusBandAcceptance
