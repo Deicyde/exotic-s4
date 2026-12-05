@@ -1,0 +1,166 @@
+/-
+Relative bounds and strict maps (paper X, Part III preamble, l.3800-3812), and the abstract
+homological lemmas behind Theorem 11.1 (l.6753-6757) and Theorem 13.1 (l.8132-8155).
+-/
+module
+
+public import ExoticS4.Lib.Homological.DGCat
+
+/-!
+# Relative bounds and strict maps
+
+"A left module `L` has relative bound `d` over `A` if `H_δ^{<d}(M ⊗^L_A L) = 0` for every right
+module `M` with `H_δ^{<0}(M) = 0`. We call an algebra map `A → A'` strict when its cofiber has
+bound one as a left and as a right `A`-module." (X l.3804-3806.)
+
+The quantifier over all test modules `M` is essential and must not be weakened to a bound on
+the underlying complex of `L`: two complexes with nonnegative cohomology can have a derived
+tensor product with negative cohomology.
+
+Blueprint nodes: III.1 (definitions and the bar-shift lemma), the abstract parts of IV.8, IV.12.
+-/
+
+@[expose] public section
+
+namespace ExoticS4
+
+open TensorProduct DirectSum
+
+variable {k : Type} [CommRing k]
+
+namespace DGCat
+
+variable {C D : DGCat k}
+
+/-- A right module is supported in `δ ≥ n`. -/
+def RightModule.CohGE (M : C.RightModule) (n : ℤ) : Prop := ∀ c, (M.obj c).CohGE n
+
+/-- A left module is supported in `δ ≥ n`. -/
+def LeftModule.CohGE (L : C.LeftModule) (n : ℤ) : Prop := ∀ c, (L.obj c).CohGE n
+
+/-- **Relative bound** (X l.3804-3805). A left module `L` has relative bound `d` over `C` if
+`H_δ^{<d}(M ⊗^L_C L) = 0` for every right module `M` with `H_δ^{<0}(M) = 0`. -/
+def LeftModule.HasRelativeBound (L : C.LeftModule) (d : ℤ) : Prop :=
+  ∀ M : C.RightModule, M.CohGE 0 → (barTensor M L).CohGE d
+
+/-- The relative bound of a right module, tested against all left modules in `δ ≥ 0`. -/
+def RightModule.HasRelativeBound (M : C.RightModule) (d : ℤ) : Prop :=
+  ∀ L : C.LeftModule, L.CohGE 0 → (barTensor M L).CohGE d
+
+/-- A dg functor. -/
+structure DGFunctor (C D : DGCat k) where
+  /-- On objects. -/
+  obj : C.Obj → D.Obj
+  /-- On morphism complexes. -/
+  map : ∀ a b, GComplex.Hom (C.Hom a b) (D.Hom (obj a) (obj b))
+  map_id : ∀ a, (map a a).f (C.id a) = D.id (obj a)
+  map_comp : ∀ a b c (f : (C.Hom a b).V) (g : (C.Hom b c).V),
+    (map a c).f ((C.comp a b c).f (g ⊗ₜ f)) =
+      (D.comp (obj a) (obj b) (obj c)).f ((map b c).f g ⊗ₜ (map a b).f f)
+
+namespace DGFunctor
+
+/-- Restriction of a left module along a dg functor. -/
+def restrictLeft (F : DGFunctor C D) (L : D.LeftModule) : C.LeftModule where
+  obj a := L.obj (F.obj a)
+  act a b :=
+    { f := (L.act (F.obj a) (F.obj b)).f ∘ₗ TensorProduct.map (F.map a b).f LinearMap.id
+      comm := sorry
+      deg_le := sorry }
+  id_act := sorry
+  act_act := sorry
+
+/-- Restriction of a right module along a dg functor. -/
+def restrictRight (F : DGFunctor C D) (M : D.RightModule) : C.RightModule where
+  obj a := M.obj (F.obj a)
+  act a b :=
+    { f := (M.act (F.obj a) (F.obj b)).f ∘ₗ TensorProduct.map LinearMap.id (F.map a b).f
+      comm := sorry
+      deg_le := sorry }
+  act_id := sorry
+  act_act := sorry
+
+/-- The map of left `C`-modules `Hom_C(a, -) → Hom_D(F a, F -)`. -/
+def yonedaMap (F : DGFunctor C D) (a : C.Obj) :
+    (C.yoneda a).Hom (F.restrictLeft (D.yoneda (F.obj a))) where
+  app b := F.map a b
+  natural := sorry
+
+/-- The map of right `C`-modules `Hom_C(-, a) → Hom_D(F -, F a)`. -/
+def coyonedaMap (F : DGFunctor C D) (a : C.Obj) :
+    (C.coyoneda a).Hom (F.restrictRight (D.coyoneda (F.obj a))) where
+  app b := F.map b a
+  natural := sorry
+
+/-- The cofibre of `C → D` as a left `C`-module, at the object `a`. -/
+def leftCofiber (F : DGFunctor C D) (a : C.Obj) : C.LeftModule :=
+  LeftModule.cone (F.yonedaMap a)
+
+/-- The cofibre of `C → D` as a right `C`-module, at the object `a`. -/
+def rightCofiber (F : DGFunctor C D) (a : C.Obj) : C.RightModule :=
+  RightModule.cone (F.coyonedaMap a)
+
+/-- **Strict map** (X l.3805-3806): the cofibre has bound one as a left and as a right
+module. For algebras (one object) this is the definition of the paper. -/
+def IsStrict (F : DGFunctor C D) : Prop :=
+  ∀ a, (F.leftCofiber a).HasRelativeBound 1 ∧ (F.rightCofiber a).HasRelativeBound 1
+
+/-- `F` is a quasi-equivalence on morphism complexes. -/
+def IsQuasiFullyFaithful (F : DGFunctor C D) : Prop := ∀ a b, (F.map a b).QuasiIso
+
+end DGFunctor
+
+/-- **Bar-shift lemma** (node III.1; X l.3806-3810). "For a strict map, suppose `M, L` are right
+and left `A'`-modules, `M` is supported in `δ ≥ 0`, and `L` has relative bound `d` over `A`.
+In the relative bar for `M ⊗^L_{A'} L`, tensoring `M` over `A` with `s` copies of the cofiber
+raises the lower bound to `s`. Tensoring next with `L` raises it to `s + d`. Thus even after
+the bar shift the bound is `d`."
+
+Stated for a dg functor that is the identity on objects up to bijection. -/
+theorem LeftModule.hasRelativeBound_of_strict (F : DGFunctor C D)
+    (hsurj : Function.Surjective F.obj) (hF : F.IsStrict) (L : D.LeftModule) (d : ℤ)
+    (hL : (F.restrictLeft L).HasRelativeBound d) : L.HasRelativeBound d := by
+  sorry
+
+/-- Relative bounds are invariant under quasi-isomorphism of left modules. -/
+theorem LeftModule.HasRelativeBound.of_quasiIso {L L' : C.LeftModule} (φ : L.Hom L')
+    (hφ : ∀ c, (φ.app c).QuasiIso) (d : ℤ) :
+    L.HasRelativeBound d ↔ L'.HasRelativeBound d := by
+  sorry
+
+/-- A representable left module has relative bound zero: `M ⊗^L_C Hom(a, -) ≃ M a`. -/
+theorem yoneda_hasRelativeBound (C : DGCat k) (a : C.Obj) :
+    (C.yoneda a).HasRelativeBound 0 := by
+  sorry
+
+/-- The comparison `M a → M ⊗^L_C Hom(a, -)`, `m ↦ m ⊗ id_a`, is a quasi-isomorphism
+(extra degeneracy of the bar construction). -/
+theorem barTensor_yoneda_quasiIso (M : C.RightModule) (a : C.Obj) :
+    ∃ φ : GComplex.Hom (M.obj a) (barTensor M (C.yoneda a)),
+      φ.QuasiIso ∧ ∀ m, φ.f m = (barPair M (C.yoneda a) a).f (m ⊗ₜ C.id a) := by
+  sorry
+
+/-- **Injection from a cofibre bound** (X l.6753-6757). "For `N` with `H_δ^{<0}(N) = 0`, the
+cofiber estimate gives an injection `H_δ^0(N) → H_δ^0(N ⊗ K)` by vanishing of `H_δ^{-1}` of the
+tested cofiber. This is the map induced by the empty filling."
+
+Here `x` is a closed element of `L a` of bidegree `(0, 0)` and the hypothesis is that the cofibre
+of `Hom(a, -) → L`, `f ↦ f • x`, has relative bound zero. -/
+theorem LeftModule.pair_injective_of_cofiber_bound (L : C.LeftModule) (a : C.Obj)
+    (x : (L.obj a).V) (hx : (L.obj a).d x = 0) (hdeg : x ∈ (L.obj a).deg 0 0)
+    (hcof : (LeftModule.cone (L.ofElement a x hx hdeg)).HasRelativeBound 0)
+    (N : C.RightModule) (hN : N.CohGE 0)
+    (ξ : (N.obj a).H) (hξ : ξ ∈ (N.obj a).Hδ 0)
+    (h0 : (barPairWith N L a x hx hdeg).mapH ξ = 0) : ξ = 0 := by
+  sorry
+
+/-- A module with relative bound zero, tested against a module in `δ ≥ 0`, gives a complex in
+`δ ≥ 0`. (Restatement of the definition, for use in Theorem 13.1.) -/
+theorem LeftModule.HasRelativeBound.cohGE {L : C.LeftModule} {d : ℤ}
+    (hL : L.HasRelativeBound d) (M : C.RightModule) (hM : M.CohGE 0) :
+    (barTensor M L).CohGE d :=
+  hL M hM
+
+end DGCat
+
+end ExoticS4
