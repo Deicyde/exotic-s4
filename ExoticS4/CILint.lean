@@ -53,6 +53,7 @@ import ExoticS4.Lib.Gl2.Matching
 import ExoticS4.Lib.Gl2.OrbitGenus
 import ExoticS4.Lib.Gl2.Rank
 import ExoticS4.Lib.Gl2.Saddle
+import ExoticS4.Lib.Gl2.Tangle.CircleFactor
 import ExoticS4.Lib.Gl2.Tangle.Crossing
 import ExoticS4.Lib.Gl2.Tangle.Cx
 import ExoticS4.Lib.Gl2.Tangle.CxDG
@@ -64,6 +65,8 @@ import ExoticS4.Lib.Gl2.Tangle.Fibre
 import ExoticS4.Lib.Gl2.Tangle.Foam
 import ExoticS4.Lib.Gl2.Tangle.ForgetDegree
 import ExoticS4.Lib.Gl2.Tangle.Local
+import ExoticS4.Lib.Gl2.Tangle.MatchingGenerators
+import ExoticS4.Lib.Gl2.Tangle.MatchingLattice
 import ExoticS4.Lib.Gl2.Tangle.Morse
 import ExoticS4.Lib.Gl2.Tangle.Movie.Basic
 import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
