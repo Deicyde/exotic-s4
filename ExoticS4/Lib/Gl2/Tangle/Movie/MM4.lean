@@ -4,6 +4,7 @@ Carter–Saito MM4: R2 removal/insertion (F l.1272–1283).
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Cancellation
+public import ExoticS4.Lib.Gl2.Tangle.Movie.MM3
 public import ExoticS4.Lib.Gl2.Tangle.Reidemeister.Two
 
 /-!
@@ -94,5 +95,52 @@ theorem antiparallel_comparison :
     ReidemeisterEvent.map, antiparallelBigon, Diagram.compose, Diagram.complex,
     FoamCat.bigon, FoamCat.compose, FoamCat.posCrossing₀, FoamCat.negCrossing₀] using
     (FoamCat.antiparallelEquiv (P := P) (k := k)).hom_inv
+
+/-- Cancel the bigon on both ends by the explicit PR #194 equivalence. -/
+def reduction : Cx.LocalHomReduction
+    (antiparallelBigon (P := P) (k := k)).complex antiparallelBigon.complex
+    (Cx.single FoamCat.swapArcs 0) (Cx.single FoamCat.swapArcs 0) :=
+  .ofHEquivs FoamCat.antiparallelEquiv FoamCat.antiparallelEquiv
+
+/-- The antiparallel MM4 homotopy extends through every presented exterior. -/
+theorem antiparallel_inContext {C : Type} (H : DiagramContext P k Bool C) :
+    Cx.Homotopic ((Movie.inContext H antiparallel).map ReidemeisterEvent.map)
+      ((Movie.inContext H stationary).map ReidemeisterEvent.map) :=
+  Movie.inContext_homotopic ReidemeisterEvent.map H antiparallel stationary
+    antiparallel_comparison
+
+/-- The reduced bigon-side round trip has coefficient positive one. -/
+theorem antiparallel_coefficient :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k)) (fun _ => false)
+      (reduction.bend (antiparallel.map ReidemeisterEvent.map)) = 1 := by
+  simpa only [reduction, Cx.LocalHomReduction.ofHEquivs, antiparallel, Movie.map,
+    ReidemeisterEvent.map, equiv_hom, equiv_inv] using
+    (FoamCat.reduced_roundTrip_coefficient (FoamCat.swapArcs (P := P) (k := k))
+      (fun _ => false) (fun _ _ => rfl) FoamCat.antiparallelEquiv)
+
+/-- The tested reduced MM4 coefficient is nonzero over a nontrivial ring. -/
+theorem antiparallel_coefficient_ne_zero [Nontrivial R] :
+    FoamCat.singleCoefficient (FoamCat.swapArcs (P := P) (k := k)) (fun _ => false)
+      (reduction.bend (antiparallel.map ReidemeisterEvent.map)) ≠ 0 :=
+  fun h => one_ne_zero (antiparallel_coefficient.symm.trans h)
+
+/-- The remaining rank-one Hom and scalar-functional target after bigon cancellation. -/
+def CertificateTarget : Prop :=
+  FoamCat.CrossinglessCertificateTarget (FoamCat.swapArcs (P := P) (k := k))
+
+/-- The parallel bigon-side clip, awaiting the PR #207 event matrices. -/
+def parallel : Movie (MM3.ParallelEvent (P := P) (k := k))
+    MM3.parallelBigon MM3.parallelBigon :=
+  .then (.event .remove) (.event .insert)
+
+/-- The stationary parallel bigon clip. -/
+def parallelIdentity : Movie (MM3.ParallelEvent (P := P) (k := k))
+    MM3.parallelBigon MM3.parallelBigon := .identity MM3.parallelBigon
+
+/-- The pending parallel MM4 target for a future concrete evaluator. -/
+def ParallelComparison
+    (eventMap : ∀ {C : Type} {D E : Diagram P k C}, MM3.ParallelEvent D E →
+      (D.complex ⟶ E.complex)) : Prop :=
+  Cx.Homotopic ((parallel (P := P) (k := k)).map eventMap) (parallelIdentity.map eventMap)
 
 end ExoticS4.Gl2.Tangle.Movie.MM4

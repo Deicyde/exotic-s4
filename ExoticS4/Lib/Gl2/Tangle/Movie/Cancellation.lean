@@ -23,12 +23,20 @@ namespace Cx
 variable {A : Type*} [Category A] [Preadditive A]
 
 /-- Homotopy between maps of one-term complexes is equality. -/
-theorem single_homotopic_eq {X Y : A} {n : ℤ}
+private theorem single_homotopic_eq {X Y : A} {n : ℤ}
     {φ ψ : single X n ⟶ single Y n} (h : Homotopic φ ψ) : φ = ψ := by
   exact h.elim fun H => hom_ext (by
     simpa only [show (single X n).d = 0 from rfl,
       show (single Y n).d = 0 from rfl, Limits.zero_comp, Limits.comp_zero,
       zero_add, add_zero] using H.eq)
+
+/-- After cancellation, the round trip of an explicit equivalence is positive identity.
+This is the bent map used for the curl-side and bigon-side Type I clips. -/
+theorem reduced_roundTrip {K : Cx A} {X : A} (e : HEquiv K (single X 0)) :
+    Homotopic (e.inv ≫ (e.hom ≫ e.inv) ≫ e.hom) (𝟙 (single X 0)) := by
+  simpa only [Category.assoc] using
+    (e.inv_hom.comp_left (e.inv ≫ e.hom)).trans
+      ((Homotopic.of_eq (Category.id_comp (e.inv ≫ e.hom))).trans e.inv_hom)
 
 end Cx
 
@@ -45,6 +53,19 @@ theorem singleCoefficient_id (X : FoamCat P k C) (σ : X.E → Bool)
     (hσ : X.web.Adm σ) : singleCoefficient X σ (𝟙 _) = 1 := by
   simpa only [singleCoefficient, Cx.id_f, Cx.single, Mat_.id_apply_self, id_val] using
     (X.web.proj_apply_self (R := R) σ).trans (Web.chi_pos hσ)
+
+/-- One admissible diagonal entry of the cancelled round trip is exactly `+1`. -/
+theorem reduced_roundTrip_coefficient (X : FoamCat P k C) (σ : X.E → Bool)
+    (hσ : X.web.Adm σ) {K : Cx (FoamCat P k C)} (e : Cx.HEquiv K (Cx.single X 0)) :
+    singleCoefficient X σ (e.inv ≫ (e.hom ≫ e.inv) ≫ e.hom) = 1 :=
+  (congrArg (singleCoefficient X σ) (Cx.single_homotopic_eq (Cx.reduced_roundTrip e))).trans
+    (singleCoefficient_id X σ hσ)
+
+/-- The remaining local Hom certificate target, including its identity generator.
+No inhabitant is supplied: this includes the unproved `SimpleLocalHom.spans` bound
+and a `k`-valued homotopy-invariant functional, stronger than an `R`-valued entry. -/
+def CrossinglessCertificateTarget (X : FoamCat P k C) : Prop :=
+  ∃ S : Cx.SimpleLocalHom (k := k) (Cx.single X 0) (Cx.single X 0), S.generator = 𝟙 _
 
 end FoamCat
 end ExoticS4.Gl2.Tangle

@@ -48,19 +48,43 @@ theorem negative_map : (negative (P := P) (k := k)).map ReidemeisterEvent.map =
     (negativeIdentity (P := P) (k := k)).map ReidemeisterEvent.map :=
   FoamCat.negativeCurlInclusion_projection
 
+/-- The positive MM1 endpoint is already crossingless, so no further bending is needed. -/
+def positiveReduction : Cx.LocalHomReduction
+    (positiveStrand (P := P) (k := k)).complex positiveStrand.complex
+    positiveStrand.complex positiveStrand.complex :=
+  .ofHEquivs (.refl _) (.refl _)
+
+/-- The negative MM1 endpoint is already crossingless as well. -/
+def negativeReduction : Cx.LocalHomReduction
+    (negativeStrand (P := P) (k := k)).complex negativeStrand.complex
+    negativeStrand.complex negativeStrand.complex :=
+  .ofHEquivs (.refl _) (.refl _)
+
+/-- The positive exact cancellation is reflected through the local reduction. -/
+theorem positive_comparison :
+    Cx.Homotopic ((positive (P := P) (k := k)).map ReidemeisterEvent.map)
+      (positiveIdentity.map ReidemeisterEvent.map) :=
+  positiveReduction.reflect (.of_eq (congrArg positiveReduction.bend positive_map))
+
+/-- The negative cancellation uses the same homotopy-reflecting framework. -/
+theorem negative_comparison :
+    Cx.Homotopic ((negative (P := P) (k := k)).map ReidemeisterEvent.map)
+      (negativeIdentity.map ReidemeisterEvent.map) :=
+  negativeReduction.reflect (.of_eq (congrArg negativeReduction.bend negative_map))
+
 /-- The positive comparison extends through every one-hole exterior. -/
 theorem positive_inContext {C : Type} (H : DiagramContext P k Unit C) :
     Cx.Homotopic ((Movie.inContext H positive).map ReidemeisterEvent.map)
       ((Movie.inContext H positiveIdentity).map ReidemeisterEvent.map) :=
   Movie.inContext_homotopic ReidemeisterEvent.map H positive positiveIdentity
-    (.of_eq positive_map)
+    positive_comparison
 
 /-- The negative comparison extends through every one-hole exterior. -/
 theorem negative_inContext {C : Type} (H : DiagramContext P k Unit C) :
     Cx.Homotopic ((Movie.inContext H negative).map ReidemeisterEvent.map)
       ((Movie.inContext H negativeIdentity).map ReidemeisterEvent.map) :=
   Movie.inContext_homotopic ReidemeisterEvent.map H negative negativeIdentity
-    (.of_eq negative_map)
+    negative_comparison
 
 /-- The constant-false surviving state has coefficient `+1` on positive MM1. -/
 theorem positive_coefficient :
@@ -79,5 +103,16 @@ theorem negative_coefficient :
   simpa only [negativeIdentity, Movie.map, negativeStrand, Diagram.complex] using
     (FoamCat.singleCoefficient_id ((FoamCat.curlStrand (P := P) (k := k)).shiftBy (-1))
       (fun _ => false) (fun _ _ => rfl))
+
+/-- A named positive MM1 coefficient is nonzero over a nontrivial ring. -/
+theorem positive_coefficient_ne_zero [Nontrivial R] :
+    FoamCat.singleCoefficient ((FoamCat.curlStrand (P := P) (k := k)).shiftBy 1)
+      (fun _ => false) ((positive (P := P) (k := k)).map ReidemeisterEvent.map) ≠ 0 :=
+  fun h => one_ne_zero (positive_coefficient.symm.trans h)
+
+/-- The remaining rank-one local Hom targets for the two raw framing shifts. -/
+def CertificateTarget : Prop :=
+  FoamCat.CrossinglessCertificateTarget ((FoamCat.curlStrand (P := P) (k := k)).shiftBy 1) ∧
+    FoamCat.CrossinglessCertificateTarget ((FoamCat.curlStrand (P := P) (k := k)).shiftBy (-1))
 
 end ExoticS4.Gl2.Tangle.Movie.MM1
