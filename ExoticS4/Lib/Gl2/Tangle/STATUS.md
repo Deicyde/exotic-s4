@@ -31,8 +31,8 @@ Parallel MM3/MM4 clips have fixed actual endpoints and their own **unevaluated**
 family. MM5 likewise has no supplied evaluator. These definitions assert no invariance.
 No map is chosen from the admitted parallel-R2 or R3 existence theorems.
 
-`Movie/Cancellation.lean` proves that one-term homotopy is equality and checks the
-actual `R`-valued diagonal entry. For the cancelled MM2/MM4 clips it uses the explicit
+`Movie/Cancellation.lean` reuses the shared `SingleHom.lean` equality lemma and checks
+the actual `R`-valued diagonal entry. For the cancelled MM2/MM4 clips it uses the explicit
 homotopy equivalences, not an existence witness. The coefficient is `1` and is proved
 nonzero when `R` is nontrivial. `CrossinglessCertificateTarget` and each MM1–MM4
 `CertificateTarget` explicitly state the **unconstructed** `k`-valued `SimpleLocalHom`

@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Certificate
 public import ExoticS4.Lib.Gl2.Tangle.Movie.Reidemeister
+public import ExoticS4.Lib.Gl2.Tangle.Movie.SingleHom
 
 /-!
 # Matrix coefficients of crossingless clips
@@ -21,14 +22,6 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace Cx
 variable {A : Type*} [Category A] [Preadditive A]
-
-/-- Homotopy between maps of one-term complexes is equality. -/
-private theorem single_homotopic_eq {X Y : A} {n : ℤ}
-    {φ ψ : single X n ⟶ single Y n} (h : Homotopic φ ψ) : φ = ψ := by
-  exact h.elim fun H => hom_ext (by
-    simpa only [show (single X n).d = 0 from rfl,
-      show (single Y n).d = 0 from rfl, Limits.zero_comp, Limits.comp_zero,
-      zero_add, add_zero] using H.eq)
 
 /-- After cancellation, the round trip of an explicit equivalence is positive identity.
 This is the bent map used for the curl-side and bigon-side Type I clips. -/
