@@ -265,6 +265,7 @@ import ExoticS4.Lib.Movie.Geometric
 import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
 import ExoticS4.Lib.Movie.LinkCharts
+import ExoticS4.Lib.Movie.LinkPole
 import ExoticS4.Lib.Movie.PolygonLink
 import ExoticS4.Lib.Movie.PolygonProjection
 import ExoticS4.Lib.Movie.RadialCollars
