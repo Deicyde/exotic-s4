@@ -384,3 +384,16 @@ compatible half-space charts on the **original punctured carrier**, prove its
 boundary and induced orientation comparisons, and construct tubular coordinates
 relative to the full specified collar germs for arbitrary collared embeddings.
 No new sorry is introduced by these modules; GM.0 and K.12 remain incomplete.
+### 6.2 Actual filling motion and disc-placement adapters (GM.6a/GM.5b)
+
+`Motion.lean` constructs the actual transported filling, retaining links, dependent
+labels, chart germs and the full surface defining function. `Fragmentation.lean`
+lifts a supplied finite list of supported ambient factors to finite ball comparisons
+of these actual fillings, including the terminal reindexing/germ discrepancy.
+`DiscPlacement.lean` uses TauCeti's relative ambient disc-configuration theorem to
+clear any supplied forbidden set, assuming explicit source and target embeddings.
+These adapters have no admitted proofs or data. Both original admitted targets in
+`Geometric.lean` remain open: the finite ambient factors and the disc configurations
+from arbitrary input charts/regular cuts are unconstructed. See
+[`notes-gm6-fragmentation.md`](notes-gm6-fragmentation.md) for exact obligations and
+paper lines. No new paper defect is asserted.
