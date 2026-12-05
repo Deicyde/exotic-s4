@@ -168,13 +168,13 @@ Status: todo / in-progress / done. Kind: T theorem, F field, D definition or dat
 |---|---|---|---|---|---|---|---|---|
 | F.1 | web/foam bicategory F l.1181-1200 | `FunctorialGl2Theory.disk` | `Lib/Interfaces/Gl2Disk.lean` | D (C1) | L-XL | | in-progress (Lib/Gl2) | owner `Lib/Gl2/`; `T = 0` only |
 | F.2 | Lemma F:2.2 F l.1201-1247 | `Matching`, `Matching.circleCount`, `arcRank`, `FunctorialGl2Theory.hom_h`, `.hom_rank`, `.generate`; `FunctorialGl2Theory.end_web` | same | F, T | M-L | F.1 | in-progress (Lib/Gl2) | `end_web` done, using the added field `hom_finite` (Astra review item 7) and `Matching.circleCount_self` |
-| F.3 | marking F l.1272-1306 | `ClosedEvaluation.fromLasagna` | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
+| F.3 | marking F l.1272-1306 | `ClosedEvaluation.evalFilling` (field, on fillings, with the three skein relations); `ClosedEvaluation.fromLasagna` (definition, by `Skein.lift`) | `Lib/Gluing/Theory.lean` | D (C3) | M-L | F.1, F.2 | todo | only the closed evaluation is recorded |
 | F.4 | coherent planar action F l.1307-1454 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.1-F.3 | todo | NO FAITHFUL STATEMENT, see Section 4 |
 | F.5 | Lemma F:2.1 F l.1045-1180 | `CoherentDiskAlgebra` | same | D (C2) | XL | F.4 | todo | NO FAITHFUL STATEMENT |
 | F.6 | reflection, adjunctions, turns F l.1455-1546 | `CoherentDiskAlgebra.turn`, `.turn_ff` | same | D+F (C2) | XL | F.4, F.5 | todo | dg shadow only |
 | F.7 | Def `C(M;p)`, `A(S)` F l.313-376 | `FaceTheory` | same | D (C3) | XL | F.4-F.6 | todo | closed faces only |
 | F.8 | Theorem F:1.1(1)-(3) F l.237-266 | `FaceTheory.generate`, `Excision`, `Excision.glue` | same | F | XL | F.7 | todo | (2) band adjoints not recorded |
-| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.fromLasagna`, `.fromLasagna_torus`, `DerivedGluingTheory.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
+| F.9 | Theorem F:1.1(4) first paragraph F l.267-280 | `ClosedEvaluation`, `.V`, `.evalFilling`, `.pos`, `.evalFilling_pos` (fields); `.fromLasagna`, `.torusPos`, `.fromLasagna_torus` (derived, `torusPos` is `pos` of `Filling.torusPairs`); `DerivedGluingTheory.eval` | same | D+F | L-XL | F.8, F.3 | todo | |
 | F.10 | Lemma F:1.2 F l.726-860 | (inside C3 and C8) | | | XL | F.8, F.6 | todo | NO SEPARATE STATEMENT; used at X l.1997 for cut conventions |
 | F.11 | Theorem F:1.1(4) second paragraph F l.281-287 | `DerivedGluingTheory.invariance` | same | F | XL | F.9, F.10 | todo | not used by Main |
 | F.12 | lifts, orbit decomposition F l.922-996 | `FaceTheory.Link` (lifted links) | same | D | L | F.8 | todo | orbit decomposition not recorded |

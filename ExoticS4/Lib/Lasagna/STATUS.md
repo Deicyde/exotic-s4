@@ -71,10 +71,11 @@ of `Skein.rank_sphere_le_one`, true for Khovanov homology since `Kh(∅) = k`.
    fillings of `S⁴` that is independent of the ball, which is more than the three relations give
    directly.
 2. The comparison of the skein quotient with the face categories and caps of
-   `Lib/Gluing/Theory.lean`: `ClosedEvaluation.fromLasagna` is still a field, a linear map out
-   of `Skein` that is assumed, not constructed with `Skein.lift` from an evaluation of fillings,
-   and `torusPos` is not tied to `Filling.torusPairs`. `Skein.lift` is the tool: a map out of
-   the module is a function on fillings respecting isotopy, substitution and multilinearity.
+   `Lib/Gluing/Theory.lean` is done at the level of the interface: `ClosedEvaluation` has an
+   evaluation `evalFilling` of fillings respecting the three relations, `fromLasagna` is
+   `Skein.lift` of it, and `torusPos` is the value of `pos` on `Filling.torusPairs`. What remains
+   is the construction of `evalFilling` and `pos` (part of node C3), and the rule for transverse
+   fillings with non-empty cut tangle, which is not recorded.
 3. A `LasagnaAlgebra` from Khovanov homology (see above), and a definition
    `khovanovLasagnaTheory : LasagnaTheory k` so that `DerivedGluingTheory.lasagna` can be
    required to equal it.
