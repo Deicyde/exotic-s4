@@ -356,7 +356,9 @@ import ExoticS4.Lib.Movie.DiscPlacement
 import ExoticS4.Lib.Movie.DistinctHeightRealization
 import ExoticS4.Lib.Movie.EmbeddedHeight
 import ExoticS4.Lib.Movie.EmbeddedPerturbation
+import ExoticS4.Lib.Movie.FiniteFragmentation
 import ExoticS4.Lib.Movie.Fragmentation
+import ExoticS4.Lib.Movie.FragmentationCover
 import ExoticS4.Lib.Movie.FramedDiagram
 import ExoticS4.Lib.Movie.FramedPerturbation
 import ExoticS4.Lib.Movie.FramedVocabulary
@@ -387,6 +389,8 @@ import ExoticS4.Lib.Movie.RadialOrientation
 import ExoticS4.Lib.Movie.RegularLevels
 import ExoticS4.Lib.Movie.RegularSlabs
 import ExoticS4.Lib.Movie.RelativeValueCrossings
+import ExoticS4.Lib.Movie.ResidualFamilies
+import ExoticS4.Lib.Movie.ResidualStep
 import ExoticS4.Lib.Movie.ScalarCerf
 import ExoticS4.Lib.Movie.SmallDisplacement
 import ExoticS4.Lib.Movie.SurfaceCharts
