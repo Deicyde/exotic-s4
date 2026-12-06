@@ -551,6 +551,7 @@ import ExoticS4.Spikes.BalancedSweep
 import ExoticS4.Spikes.PointedSlot
 import ExoticS4.Spikes.QuotientPersistence
 import ExoticS4.Spikes.S1
+import ExoticS4.Spikes.S4
 import ExoticS4.Spikes.S6
 import ExoticS4.Spikes.S6b
 import ExoticS4.Topology.Pi1
