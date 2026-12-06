@@ -361,6 +361,7 @@ import ExoticS4.Lib.Movie.AmbientLift
 import ExoticS4.Lib.Movie.BallCharts
 import ExoticS4.Lib.Movie.BallContracts
 import ExoticS4.Lib.Movie.BoundaryComparison
+import ExoticS4.Lib.Movie.CarrierTransport
 import ExoticS4.Lib.Movie.ClosedSurface
 import ExoticS4.Lib.Movie.ComponentTwist
 import ExoticS4.Lib.Movie.Continuation
@@ -383,6 +384,7 @@ import ExoticS4.Lib.Movie.GermTransport
 import ExoticS4.Lib.Movie.Germs
 import ExoticS4.Lib.Movie.Height
 import ExoticS4.Lib.Movie.InputBoundary
+import ExoticS4.Lib.Movie.InputDefining
 import ExoticS4.Lib.Movie.LinkCharts
 import ExoticS4.Lib.Movie.LinkCircles
 import ExoticS4.Lib.Movie.LinkGaugeExtension
@@ -403,6 +405,7 @@ import ExoticS4.Lib.Movie.ProjectionAtlasAdapters
 import ExoticS4.Lib.Movie.ProjectionBranch
 import ExoticS4.Lib.Movie.ProjectionDiagonal
 import ExoticS4.Lib.Movie.ProjectionDoublePoints
+import ExoticS4.Lib.Movie.PuncturedSurface
 import ExoticS4.Lib.Movie.RadialCollars
 import ExoticS4.Lib.Movie.RadialOrientation
 import ExoticS4.Lib.Movie.RegularLevels
